@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 
 import { makeQrPicture } from "@/lib/qrPicture";
-import { toPaise, type UpiLink, withAmount } from "@/lib/upiLink";
+import { toPaise } from "@/lib/money";
+import { type UpiLink, withAmount } from "@/lib/upiLink";
 
 const PAISE_PER_RUPEE = 100;
 

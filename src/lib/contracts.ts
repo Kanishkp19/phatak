@@ -1,0 +1,34 @@
+import { z } from "zod";
+
+import { CATEGORY_IDS } from "./categories";
+
+const MAX_SPEECH = 600;
+const MAX_PAYEE = 120;
+const language = z.enum(["en", "hi"]);
+const category = z.enum(CATEGORY_IDS);
+const paise = z.number().int().nonnegative().max(1e10);
+
+/** What the browser sends to our server, and what it gets back. */
+export const sortRequest = z.object({ payee: z.string().min(1).max(MAX_PAYEE), shopCode: z.string().regex(/^\d{4}$/).nullable() });
+export const sortReply = z.object({ category: category.nullable() });
+
+export const budgetRequest = z.object({ text: z.string().trim().min(1).max(MAX_SPEECH) });
+export const budgetReply = z.object({ incomePaise: paise, budgets: z.partialRecord(category, paise) });
+
+export const convinceRequest = z.object({
+  language,
+  category,
+  amountPaise: paise,
+  overPaise: paise,
+  daysLeft: z.number().int().min(1).max(31),
+  sources: z.array(z.object({ category, leftPaise: paise })).max(CATEGORY_IDS.length),
+  turns: z.array(z.object({ said: z.string().trim().min(1).max(MAX_SPEECH), reply: z.string().max(MAX_SPEECH).nullable() })).min(1).max(2),
+});
+/** joke is the AI part of reply, sent back on the next turn so it does not repeat itself. */
+export const convinceReply = z.object({ reply: z.string(), joke: z.string(), source: category.nullable(), essential: z.boolean() });
+
+export const speakRequest = z.object({ language, text: z.string().trim().min(1).max(MAX_SPEECH) });
+export const listenReply = z.object({ text: z.string() });
+
+export type ConvinceRequest = z.infer<typeof convinceRequest>;
+export type ConvinceReply = z.infer<typeof convinceReply>;

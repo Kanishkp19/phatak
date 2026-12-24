@@ -2,7 +2,8 @@ import jsQR from "jsqr";
 import QRCode from "qrcode";
 import { describe, expect, it } from "vitest";
 
-import { parseUpiLink, toPaise, withAmount } from "./upiLink";
+import { formatRupees, toPaise } from "./money";
+import { parseUpiLink, withAmount } from "./upiLink";
 
 const shop = "upi://pay?pa=shop.test@okbank&pn=Sri%20Balaji%20Tiffins&mc=5812";
 
@@ -14,7 +15,7 @@ function parsed(text: string) {
 
 describe("parseUpiLink", () => {
   it("should read the payee", () => {
-    expect(parsed(shop)).toMatchObject({ upiId: "shop.test@okbank", name: "Sri Balaji Tiffins", amountPaise: null, isSigned: false });
+    expect(parsed(shop)).toMatchObject({ upiId: "shop.test@okbank", name: "Sri Balaji Tiffins", amountPaise: null, isSigned: false, shopCode: "5812" });
   });
   it("should accept capitals, plain spaces and signed codes", () => {
     expect(parsed("UPI://PAY?pa=a.b@ybl&pn=A B Store").name).toBe("A B Store");
@@ -34,6 +35,9 @@ describe("amounts", () => {
   });
   it("should reject zero, negatives and words", () => {
     expect(["0", "0.00", "-1", "1.234", "abc", "", "1000000"].map(toPaise)).toEqual(Array(7).fill(null));
+  });
+  it("should show rupees the Indian way", () => {
+    expect([12000000, 1250, -30000, 0].map(formatRupees)).toEqual(["₹1,20,000", "₹12.50", "-₹300", "₹0"]);
   });
   it("should add an amount only when missing", () => {
     expect(withAmount(parsed(shop), 100)).toBe(`${shop}&am=1.00&cu=INR`);

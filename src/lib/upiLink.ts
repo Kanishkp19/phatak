@@ -1,8 +1,9 @@
+import { toPaise, toRupeeText } from "./money";
+
 const PAY_PREFIX = "upi://pay?";
 const MAX_LINK_LENGTH = 2048;
 const UPI_ID = /^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/;
 const CONTROL_OR_HASH = /[\u0000-\u001f\u007f#]/;
-const PAISE_PER_RUPEE = 100;
 
 /** A checked UPI payment link. `raw` is kept because rewriting a signed code breaks its signature. */
 export type UpiLink = {
@@ -11,19 +12,9 @@ export type UpiLink = {
   name: string;
   amountPaise: number | null;
   isSigned: boolean;
+  /** Four-digit shop type set by the payment network, when present. */
+  shopCode: string | null;
 };
-
-/**
- * Reads an amount typed by a person or found in a QR code.
- * @param text rupees, such as "12" or "12.50"
- * @returns whole paise, or null if it is not a positive amount up to 9,99,999.99
- */
-export function toPaise(text: string): number | null {
-  const match = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text.trim());
-  if (!match) return null;
-  const paise = Number(match[1]) * PAISE_PER_RUPEE + Number((match[2] ?? "").padEnd(2, "0"));
-  return paise > 0 ? paise : null;
-}
 
 /** Returns null for broken encoding or a repeated field, which could hide the real payee. */
 function readFields(query: string): Map<string, string> | null {
@@ -62,6 +53,7 @@ export function parseUpiLink(text: string): UpiLink | null {
     name: fields.get("pn")?.trim() || "Name not given",
     amountPaise,
     isSigned: Boolean(fields.get("sign")),
+    shopCode: /^\d{4}$/.test(fields.get("mc") ?? "") && fields.get("mc") !== "0000" ? (fields.get("mc") ?? null) : null,
   };
 }
 
@@ -77,6 +69,5 @@ export function withAmount(link: UpiLink, paise: number): string {
     .slice(PAY_PREFIX.length)
     .split("&")
     .filter((part) => part && !["am", "cu"].includes(part.split("=")[0].toLowerCase()));
-  const rupees = `${Math.floor(paise / PAISE_PER_RUPEE)}.${String(paise % PAISE_PER_RUPEE).padStart(2, "0")}`;
-  return PAY_PREFIX + [...kept, `am=${rupees}`, "cu=INR"].join("&");
+  return PAY_PREFIX + [...kept, `am=${toRupeeText(paise)}`, "cu=INR"].join("&");
 }
