@@ -3,14 +3,15 @@
 import { type ChangeEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { readQr } from "@/lib/readQr";
+import type { Strings } from "@/lib/strings";
 
 const FRAME_GAP_MS = 150;
 
-type Props = { onText: (text: string) => void; onProblem: (message: string) => void };
+type Props = { t: Strings; onText: (text: string) => void; onProblem: (message: string) => void };
 
 /** Reads a QR code from the camera, or from a picture the user picks. */
-export function QrScanner({ onText, onProblem }: Props) {
-  const [cameraOn, setCameraOn] = useState(false);
+export function QrScanner({ t, onText, onProblem }: Props) {
+  const [cameraOn, setCameraOn] = useState(true);
 
   async function readPicture(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -21,9 +22,9 @@ export function QrScanner({ onText, onProblem }: Props) {
       const text = readQr(picture, picture.width, picture.height, document.createElement("canvas"));
       picture.close();
       if (text) onText(text);
-      else onProblem("I could not find a QR code in that picture. Try cropping it closer to the code.");
+      else onProblem(t.noCode);
     } catch {
-      onProblem("I could not open that picture. Try a screenshot or a photo.");
+      onProblem(t.badPicture);
     }
   }
 
@@ -31,25 +32,26 @@ export function QrScanner({ onText, onProblem }: Props) {
     <div className="grid gap-3">
       {cameraOn && (
         <Camera
+          t={t}
           onText={(text) => { setCameraOn(false); onText(text); }}
           onProblem={(message) => { setCameraOn(false); onProblem(message); }}
         />
       )}
       <button type="button" className="button-main" onClick={() => setCameraOn(!cameraOn)}>
-        {cameraOn ? "Stop camera" : "Scan QR code"}
+        {cameraOn ? t.stopCamera : t.scan}
       </button>
       <label className="button-plain">
-        Choose a QR picture
+        {t.pickPicture}
         <input type="file" accept="image/*" className="sr-only" onChange={readPicture} />
       </label>
     </div>
   );
 }
 
-function Camera({ onText, onProblem }: Props) {
+function Camera({ t, onText, onProblem }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const found = useEffectEvent(onText);
-  const failed = useEffectEvent(onProblem);
+  const failed = useEffectEvent(() => onProblem(t.cameraBlocked));
 
   useEffect(() => {
     let stopped = false;
@@ -74,7 +76,7 @@ function Camera({ onText, onProblem }: Props) {
         await video.current.play();
         look();
       } catch {
-        if (!stopped) failed("The camera did not open. Allow camera access for this site, or choose a QR picture instead.");
+        if (!stopped) failed();
       }
     }
 
@@ -87,7 +89,7 @@ function Camera({ onText, onProblem }: Props) {
   }, []);
 
   return (
-    <video ref={video} playsInline muted aria-label="Camera view. Point it at the QR code."
+    <video ref={video} playsInline muted aria-label={t.cameraLabel}
       className="aspect-square w-full rounded-2xl bg-ink object-cover" />
   );
 }

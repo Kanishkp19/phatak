@@ -9,6 +9,7 @@ const CONTROL_OR_HASH = /[\u0000-\u001f\u007f#]/;
 export type UpiLink = {
   raw: string;
   upiId: string;
+  /** Empty when the code gives no name. */
   name: string;
   amountPaise: number | null;
   isSigned: boolean;
@@ -50,7 +51,7 @@ export function parseUpiLink(text: string): UpiLink | null {
   return {
     raw,
     upiId,
-    name: fields.get("pn")?.trim() || "Name not given",
+    name: fields.get("pn")?.trim() ?? "",
     amountPaise,
     isSigned: Boolean(fields.get("sign")),
     shopCode: /^\d{4}$/.test(fields.get("mc") ?? "") && fields.get("mc") !== "0000" ? (fields.get("mc") ?? null) : null,
