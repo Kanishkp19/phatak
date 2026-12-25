@@ -7,7 +7,7 @@ Try it: https://phatak-theta.vercel.app (tap "Try it with a demo shop"; no sign-
 A phatak is the barrier at an Indian railway crossing. Most budget apps tell you what you spent after it is gone. Phatak stands in front of the payment:
 
 1. Say your salary and budgets once, in English or Hindi.
-2. Scan a UPI code in Phatak. It works out which budget the payment belongs to.
+2. Scan a UPI code in Phatak. It picks the budget from the payee's name. If that is wrong, change it once and it remembers.
 3. If there is money left, the barrier lifts and your own UPI app opens to pay.
 4. If the budget has run out, the barrier stays down and you have to **convince it out loud**. It answers back, then shows which other budget the money would come from. You decide.
 

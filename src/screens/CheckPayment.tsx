@@ -2,8 +2,9 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 
+import { BudgetPicker } from "@/components/BudgetPicker";
 import { api } from "@/lib/api";
-import { CATEGORY_IDS, CATEGORY_NAMES, type Category, type Language } from "@/lib/categories";
+import type { Category, Language } from "@/lib/categories";
 import { toPaise, toRupeeText } from "@/lib/money";
 import type { Strings } from "@/lib/strings";
 import type { UpiLink } from "@/lib/upiLink";
@@ -33,13 +34,13 @@ function useSuggestion(link: UpiLink, skip: boolean): Category | null | undefine
 /** Who, how much, and which budget. */
 export function CheckPayment({ t, language, link, remembered, onCheck, onBack }: Props) {
   const [typed, setTyped] = useState("");
-  const [chosen, setChosen] = useState<Category | undefined>(remembered);
+  const [chosen, setChosen] = useState<Category>();
   const [tried, setTried] = useState(false);
   const suggestion = useSuggestion(link, remembered !== undefined);
-  const category = chosen ?? suggestion ?? undefined;
+  const category = chosen ?? remembered ?? suggestion ?? undefined;
   const paise = link.amountPaise ?? toPaise(typed);
   const sorting = !category && suggestion === undefined;
-  const help = sorting ? t.sorting : !category ? t.pickOne : !chosen ? t.suggested : "";
+  const source = chosen ? "person" : remembered ? "memory" : suggestion ? "ai" : "none";
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -62,18 +63,10 @@ export function CheckPayment({ t, language, link, remembered, onCheck, onBack }:
       </label>
       {tried && !paise && <p role="alert" className="text-stop">{t.badAmount}</p>}
       {link.isSigned && link.amountPaise === null && <p>{t.signed}</p>}
-      <fieldset className="grid gap-3">
-        <legend className="mb-1 font-bold">{t.whichBudget}</legend>
-        <p role="status" className="min-h-6">{help}</p>
-        <div className="flex flex-wrap gap-2">
-          {CATEGORY_IDS.map((id) => (
-            <label key={id} className="chip">
-              <input type="radio" name="category" className="sr-only" checked={category === id} onChange={() => setChosen(id)} />
-              {CATEGORY_NAMES[language][id]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="grid gap-2">
+        <h3 className="font-bold">{t.whichBudget}</h3>
+        <BudgetPicker t={t} language={language} category={category} source={source} sorting={sorting} onChoose={setChosen} />
+      </div>
       <button className="button-main" disabled={!category}>{t.check}</button>
       <button type="button" className="button-quiet" onClick={onBack}>{t.back}</button>
     </form>
