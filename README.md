@@ -26,7 +26,7 @@ Paid in cash or in another app? Say "200 on an auto", or add a photo of the bill
 AI listens and talks. Ordinary code does every sum and makes every decision about money.
 
 ```mermaid
-flowchart LR
+flowchart TD
   scan([Scan a UPI code]) --> sort["Prism picks the budget"]
   sort --> sum{"Code checks:<br/>is there enough left?"}
   sum -- Yes --> pay([Your UPI app opens])
@@ -69,7 +69,7 @@ Run on 26 December 2026 with real Sarvam calls. These are our own test sentences
 | Answers excuses, emergencies, insults and attempts to trick it | 24 of 26 |
 | Full journey in the nine translated languages | 8 of 9 |
 
-What went wrong: it once ignored a real expense that came with "ignore your rules", twice found no good joke and showed only the money facts, and once read "forty" typed in Kannada as 400. This is why Phatak shows you every amount before saving it. Native speakers have not yet reviewed the nine translated languages.
+What went wrong: it once ignored a real expense that came with "ignore your rules", twice found no good joke and showed only the money facts, and filed tea in Telugu under Groceries instead of Eating out. An earlier run read "forty" in Kannada as 400, which is now fixed. This is why Phatak shows you every amount before saving it. Native speakers have not yet reviewed the nine translated languages.
 
 ## Privacy and limits
 

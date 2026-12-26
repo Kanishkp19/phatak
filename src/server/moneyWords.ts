@@ -6,7 +6,8 @@ export const INDIAN_AMOUNTS = `Indian amounts:
 - saade N / साढ़े N = N + 0.5, so saade paanch hazaar = 5500, saade baees hazaar / साढ़े बाईस हज़ार = 22500, saade teen sau = 350.
 - pachees sau / पच्चीस सौ = 2500, unnees sau / उन्नीस सौ = 1900.
 - sawa N / सवा N = N + 0.25, so sawa do hazaar = 2250, sawa paanch sau = 525.
-- paune N / पौने N = N - 0.25, so paune do hazaar = 1750.`;
+- paune N / पौने N = N - 0.25, so paune do hazaar = 1750.
+- Kannada: ನಲವತ್ತು or ನಲ್ವತ್ತು = 40, but ನಾನೂರು = 400. ಮೂವತ್ತು = 30, but ಮುನ್ನೂರು = 300.`;
 
 /** What each budget covers. */
 export const CATEGORY_GUIDE = `Categories:
