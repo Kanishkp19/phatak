@@ -36,9 +36,9 @@ describe("checkPayment", () => {
     expect(checkPayment(state, category, paise, NOW)).toMatchObject({ open, overPaise: over });
   });
 
-  it("should offer only budgets that can cover the shortfall, never protected ones", () => {
+  it("should offer only budgets that can cover the shortfall, savings last, never protected ones", () => {
     const ids = (amount: number) => checkPayment(spent, "eatingOut", rupees(amount), NOW).sources.map((s) => s.category);
-    expect(ids(600)).toEqual(["savings", "fun"]);
+    expect(ids(600)).toEqual(["fun", "savings"]);
     expect(ids(2800)).toEqual(["savings"]);
     expect(ids(9000)).toEqual([]);
     expect(ids(300)).toEqual([]);

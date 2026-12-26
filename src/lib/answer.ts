@@ -40,8 +40,7 @@ function afford(facts: Facts, category: Category | null, paise: number): string 
   if (ALWAYS_OPEN.includes(category) && overPaise) return fill(t.goOver, { name, over });
   const skip = state.goal && !PROTECTED.includes(category) && category !== "savings" ? ` ${fill(t.askSkip, { amount, goal: state.goal.name })}` : "";
   if (open) return fill(t.askYes, { amount, name, left: formatRupees(afterPaise) }) + skip;
-  // Savings are the last resort: a budget app should not suggest spending them first.
-  const source = sources.find(({ category: id }) => id !== "savings") ?? sources[0];
+  const source = sources[0];
   if (!source) return fill(t.askNo, { name, over }) + skip;
   if (source.category === "savings") return fill(t.askSavings, { name, over }) + skip;
   return fill(t.askCovered, { name, over, from: names[source.category] }) + skip;

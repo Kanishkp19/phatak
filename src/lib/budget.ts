@@ -96,7 +96,8 @@ export function checkPayment(state: BudgetState, wanted: Category, amountPaise: 
     .filter((id) => id !== wanted && !PROTECTED.includes(id))
     .map((id) => ({ category: id, leftPaise: leftIn(state, id, now) }))
     .filter((source) => overPaise > 0 && source.leftPaise >= overPaise)
-    .sort((a, b) => b.leftPaise - a.leftPaise);
+    // Savings come last: a budget app should not suggest spending them first.
+    .sort((a, b) => Number(a.category === "savings") - Number(b.category === "savings") || b.leftPaise - a.leftPaise);
   return { open: overPaise === 0 || ALWAYS_OPEN.includes(wanted), leftPaise, afterPaise, overPaise, sources };
 }
 
