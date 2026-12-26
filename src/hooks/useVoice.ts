@@ -20,11 +20,11 @@ export function useVoice() {
 
   useEffect(() => silence, []);
 
-  async function speak(language: Language, text: string) {
+  async function play(find: () => Promise<Blob>) {
     silence();
     const mine = turn.current;
     try {
-      const sound = await api.speak(language, text);
+      const sound = await find();
       if (mine !== turn.current) return;
       url.current = URL.createObjectURL(sound);
       audio.current = new Audio(url.current);
@@ -34,5 +34,7 @@ export function useVoice() {
     }
   }
 
-  return { speak, silence };
+  const speak = (language: Language, text: string) => play(() => api.speak(language, text));
+
+  return { speak, play, silence };
 }

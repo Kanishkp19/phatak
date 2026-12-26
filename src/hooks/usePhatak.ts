@@ -11,10 +11,11 @@ import { formatRupees } from "@/lib/money";
 import { saveState } from "@/lib/store";
 import { fill, type Strings } from "@/lib/strings";
 import type { UpiLink } from "@/lib/upiLink";
+import { forgetVoice } from "@/lib/voiceStore";
 
 /** Which screen is showing, and what it needs. */
 export type View =
-  | { name: "home" | "scan" | "month" | "spend" | "ask" | "goal" }
+  | { name: "home" | "scan" | "month" | "spend" | "ask" | "goal" | "future" }
   | { name: "edit"; incomePaise: number; budgets: Budgets }
   | { name: "check"; link: UpiLink }
   | { name: "closed" | "open"; draft: Draft }
@@ -45,6 +46,8 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
     window.addEventListener("popstate", goHome);
     return () => window.removeEventListener("popstate", goHome);
   }, []);
+
+  useEffect(() => { if (!saved) void forgetVoice(); }, [saved]);
 
   /** Leaving home adds one step to the browser history, so the phone's back button returns home. */
   function go(next: View, message = "") {
@@ -94,6 +97,7 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
   /** Changing a resolution keeps what already counts toward it. */
   function saveGoal(goal: Omit<Goal, "startedAt"> | null) {
     if (!state) return;
+    if (!goal && !demo) void forgetVoice();
     store({ ...state, goal: goal ? { ...goal, startedAt: state.goal?.startedAt ?? Date.now() } : undefined });
     go(HOME, t.saved);
   }
@@ -125,13 +129,16 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
     go(HOME);
   }
 
+  /** Someone with no budget has no screen to delete their voice from, so it goes with the demo. */
   function leaveDemo() {
+    if (!saved) void forgetVoice();
     setDemo(null);
     go(HOME);
   }
 
   function reset() {
     if (demo) return leaveDemo();
+    void forgetVoice();
     saveState(null);
     go(HOME);
   }

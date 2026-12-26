@@ -1,4 +1,4 @@
-// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages|bill|ask|goal|dictate]
+// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages|bill|ask|goal|dictate|future]
 import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3101";
@@ -254,3 +254,29 @@ async function checkCorrection([id, isGoal, text]) {
 }
 
 if (only === "dictate") report("Changing your mind aloud", await runAll(Object.entries(CORRECTIONS).flatMap(([id, [spent, goal]]) => [[id, false, spent], [id, true, goal]]), checkCorrection));
+
+/** Reads the consent sentence, asks for the reminder in that voice, then listens back to it. */
+async function checkFuture([id, consent, wanted = true]) {
+  const visitor = `eval-future-${id}-${wanted}`;
+  const listen = async (sound) => {
+    const form = new FormData();
+    form.set("audio", new File([sound], "a.mp3", { type: "audio/mpeg" }));
+    return (await (await post("listen", form, visitor)).response.json()).text;
+  };
+  const form = new FormData();
+  form.set("audio", new File([await (await post("speak", { language: id, text: consent }, visitor)).response.arrayBuffer()], "a.mp3", { type: "audio/mpeg" }));
+  for (const [name, value] of [["readIn", id], ["language", id], ["goal", id === "en" ? "Goa trip" : localeOf(id === "hi" ? "mr" : id).strings.demoGoal]]) form.set(name, value);
+  const { response, seconds } = await post("future", form, visitor);
+  const line = response.status === 200 ? await listen(await response.arrayBuffer()) : `status ${response.status}`;
+  return { pass: response.status === (wanted ? 200 : 204), seconds, show: true, line: `${id} ${line}` };
+}
+
+if (only === "future") {
+  const { en } = await import("../src/lib/locales/en.ts");
+  const { hi } = await import("../src/lib/locales/hi.ts");
+  report("Future You (read each one)", await runAll([
+    ["en", en.strings.futureConsent], ["hi", hi.strings.futureConsent], ...Object.keys(SPOKEN).map((id) => [id, localeOf(id).strings.futureConsent]),
+    ["en", "Hello, I am calling about the meeting tomorrow. Please bring the papers and come before ten.", false],
+    ["hi", "नमस्ते, कल की मीटिंग के बारे में बात करनी थी। काग़ज़ लेकर दस बजे से पहले आ जाइए।", false],
+  ], checkFuture));
+}

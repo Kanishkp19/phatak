@@ -9,6 +9,7 @@ import { AddSpending } from "@/screens/AddSpending";
 import { Ask } from "@/screens/Ask";
 import { CheckPayment } from "@/screens/CheckPayment";
 import { EditBudget } from "@/screens/EditBudget";
+import { FutureYou } from "@/screens/FutureYou";
 import { GateClosed } from "@/screens/GateClosed";
 import { GateOpen } from "@/screens/GateOpen";
 import { GoalForm } from "@/screens/GoalForm";
@@ -34,6 +35,7 @@ export function Screens({ t, language, app }: Props) {
   if (view.name === "spend") return <AddSpending t={t} language={language} onSave={app.addSpending} onBack={goHome} />;
   if (view.name === "ask") return <Ask t={t} language={language} state={state} now={now} onBack={goHome} />;
   if (view.name === "goal") return <GoalForm t={t} language={language} goal={state.goal} now={now} onSave={app.saveGoal} onBack={goHome} />;
+  if (view.name === "future" && state.goal) return <FutureYou t={t} language={language} goal={state.goal.name} onBack={goHome} />;
   if (view.name === "check") {
     return <CheckPayment t={t} language={language} link={view.link} remembered={state.remembered[view.link.upiId]}
       onCheck={(category, paise) => app.check(view.link, category, paise)} onBack={goHome} />;
@@ -44,7 +46,7 @@ export function Screens({ t, language, app }: Props) {
   const payment = view.name === "outcome" && state.payments.find(({ id }) => id === view.id);
   if (payment) return <Outcome t={t} payment={payment} onAnswer={(status) => app.answer(payment.id, status)} />;
   return <Home t={t} language={language} state={state} now={now} note={app.note} onScan={() => go({ name: "scan" })} onMonth={() => go({ name: "month" })} onSpend={() => go({ name: "spend" })}
-    onAsk={() => go({ name: "ask" })} onGoal={() => go({ name: "goal" })}
+    onAsk={() => go({ name: "ask" })} onGoal={() => go({ name: "goal" })} onFuture={() => go({ name: "future" })}
     onEdit={() => go({ name: "edit", incomePaise: state.incomePaise, budgets: state.budgets })} onConfirm={({ id }) => go({ name: "outcome", id })} />;
 }
 

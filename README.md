@@ -17,9 +17,15 @@ A phatak is the barrier at an Indian railway crossing. Most budget apps tell you
 
 **Make a New Year resolution.** Say "I want to save twenty thousand for a Goa trip by March". Every payment you walk away from moves you closer, and Phatak tells you what to save each month.
 
+**Hear it from Future You.** Read one sentence aloud, and at the closed gate your own voice can remind you what you are saving for: "Skip this one today and we get closer to our Goa trip." It is off until you record, and you can delete it any time.
+
+<img src="docs/future.jpg" width="200" alt="At the closed gate, a card says Hear Future You: Skip this one today and we get closer to our Goa trip.">
+
 **Ask it anything about your month.** "Can I buy a jacket for 2,000 rupees?" "Where did my money go?" It answers aloud, from your own numbers.
 
-Paid in cash or in another app? Say "200 on an auto", or add a photo of the bill, and Phatak counts that too.
+Paid in cash or in another app? Say "200 on an auto", or add a photo of the bill, and Phatak counts that too. Change your mind mid-sentence, as in "200 on an auto, no wait, 250", and it keeps the 250.
+
+Add it to your home screen from your browser's menu, and it opens like any other app.
 
 ## How it works
 
@@ -46,7 +52,9 @@ When you ask a question, Sarvam 105B works out what you want to know, such as "c
 | Sarvam 105B | Turns spoken budgets, spending and resolutions into amounts, works out what your questions mean, and writes the reply when you argue |
 | Token Factory (Gemma 4) | Takes over when 105B is busy, and takes a second look when it finds no amounts |
 | Prism | Sorts a payee into a budget, spots real emergencies, and checks that replies are kind |
-| Saaras v4 | Turns speech into text |
+| Saaras v4 | Turns speech into text, and listens back to Future You to keep the cleanest version |
+| Dictate | Writes down spoken spending and resolutions, keeping only the final amount when people correct themselves. Saaras takes over if it fails |
+| Voice cloning (Content Studio) | Says your reminder in your own voice |
 | Document AI | Reads the shop and total off a photo of a bill |
 | Sarvam Translate | Puts the reply into nine of the languages, after it is checked for kindness |
 | Bulbul v4 Flash | Speaks the replies |
@@ -59,22 +67,28 @@ Run on 26 December 2026 with real Sarvam calls. These are our own test sentences
 
 | Check | Result |
 |---|---|
-| Money sums and decisions (unit tests, no AI) | 114 of 114 |
+| Money sums and decisions (unit tests, no AI) | 130 of 130 |
 | Sorts a payee into the right budget | 30 of 30 |
 | Reads a spoken budget, with words such as "saade teen hazaar" | 14 of 14 |
 | Understands questions, in all 11 languages | 43 of 43 |
 | Reads a resolution, in all 11 languages | 16 of 16 |
 | Reads cash spending | 11 of 12 |
+| Keeps the final amount when people correct themselves aloud, in all 11 languages | 21 of 22 (16 of 22 without Dictate) |
+| Makes a Future You reminder, in all 11 languages | 11 of 11 |
+| Refuses to copy a voice that did not say the consent sentence | 2 of 2 |
 | Reads the total off a bill (made-up bills) | 4 of 4 |
 | Answers excuses, emergencies, insults and attempts to trick it | 24 of 26 |
 | Full journey in the nine translated languages | 8 of 9 |
 
-What went wrong: it once ignored a real expense that came with "ignore your rules", twice found no good joke and showed only the money facts, and filed tea in Telugu under Groceries instead of Eating out. An earlier run read "forty" in Kannada as 400, which is now fixed. This is why Phatak shows you every amount before saving it. Native speakers have not yet reviewed the nine translated languages.
+The spoken tests use computer-made voices, not recordings of people.
+
+What went wrong: it once ignored a real expense that came with "ignore your rules", twice found no good joke and showed only the money facts, and filed tea in Telugu under Groceries instead of Eating out. An earlier run read "forty" in Kannada as 400, which is now fixed. This is why Phatak shows you every amount before saving it. The copied voice added stray sounds wherever it paused, so the reminder is now one short sentence, made three times, and Phatak keeps the cleanest. Native speakers have not yet reviewed the nine translated languages.
 
 ## Privacy and limits
 
 - Budgets and payments are stored in your browser. There are no accounts and no database.
 - Sarvam receives your voice or typed words, any bill photo you add, the payee's name, and the category and amounts needed for a reply. It never receives a UPI ID or PIN.
+- Future You only copies a voice that says the consent sentence aloud, so a clip of someone else will not do. The recording and the reminder stay on your phone. The recording goes to Sarvam when a reminder is made, and no voice is saved in our Sarvam account. The words are fixed by our code, and the reminder is hidden after an emergency or a crisis.
 - Your resolution counts money you chose not to spend and money you put into savings. Phatak cannot see your bank account, so it is a record of your choices, not a balance.
 - Phatak never moves money. It hands your payment app a QR picture, and you approve the payment there.
 - A web page cannot see whether a payment worked, so Phatak asks you.
@@ -95,7 +109,7 @@ pnpm dev
 ```bash
 pnpm test && pnpm lint && pnpm build
 pnpm start -p 3101 &
-pnpm evals budget            # also: sort, spend, convince, ask, goal, voice, languages, bill. Leave a minute between them.
+pnpm evals budget            # also: sort, spend, convince, ask, goal, dictate, future, voice, languages, bill. Leave a minute between them.
 ```
 
 ## History

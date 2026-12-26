@@ -173,3 +173,21 @@ export async function say(text: string, languageCode: string, speaker: string): 
   const { audios } = z.object({ audios: z.array(z.string()).min(1) }).parse(reply);
   return Uint8Array.from(Buffer.concat(audios.map((audio) => Buffer.from(audio, "base64"))));
 }
+
+/**
+ * Says something in the voice from a recording, with Sarvam's voice cloning. The recording goes with this one request; no voice is saved under our account.
+ * @param voice up to 15 seconds of one person speaking
+ * @param text what to say
+ * @param languageCode such as "hi-IN"
+ * @returns MP3 bytes
+ * @throws if Sarvam fails
+ */
+export async function sayAs(voice: File, text: string, languageCode: string): Promise<Uint8Array<ArrayBuffer>> {
+  const form = new FormData();
+  form.set("ref_audio", voice);
+  form.set("text", text);
+  form.set("language_code", languageCode);
+  form.set("output_audio_codec", "mp3");
+  const { audio_b64 } = z.object({ audio_b64: z.string().min(1) }).parse(await call("/voices/clone", form));
+  return Uint8Array.from(Buffer.from(audio_b64, "base64"));
+}

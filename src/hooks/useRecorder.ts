@@ -2,17 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MAX_SECONDS = 20;
+const USUAL_SECONDS = 20;
 const TICK_MS = 1000;
 
 type Recording = { recorder: MediaRecorder; timer: number };
 
 /**
- * Records a short clip from the microphone. It stops by itself after 20 seconds.
+ * Records a short clip from the microphone. It stops by itself when the time is up.
  * @param onClip called with the finished recording
  * @param onBlocked called when the microphone cannot be used
+ * @param maxSeconds the longest clip
  */
-export function useRecorder(onClip: (clip: File) => void, onBlocked: () => void) {
+export function useRecorder(onClip: (clip: File) => void, onBlocked: () => void, maxSeconds = USUAL_SECONDS) {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const current = useRef<Recording | null>(null);
   const starting = useRef(false);
@@ -51,7 +52,7 @@ export function useRecorder(onClip: (clip: File) => void, onBlocked: () => void)
         onClip(new File(parts, "speech", { type }));
       };
       recorder.start();
-      let left = MAX_SECONDS;
+      let left = maxSeconds;
       setSecondsLeft(left);
       const timer = window.setInterval(() => {
         left -= 1;

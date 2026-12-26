@@ -48,6 +48,13 @@ export const en = {
     goalCounts: "Phatak counts payments you walk away from, and money you put into savings. It cannot see your bank account.",
     goalSum: "{done} of {target}", goalSkipped: "{amount} of it from payments you walked away from", goalDone: "You did it!",
     goalPace: "{amount} a month gets you there by {month}.", goalGate: "{amount} goes toward {goal}", demoGoal: "Goa trip",
+    futureStart: "Hear it from Future You", futureTitle: "Future You",
+    futureHelp: "Record your voice once. When the gate closes, your own voice can remind you what you are saving for.",
+    futureReadAloud: "Press the button, then read this aloud:",
+    futureConsent: "This is my own voice. Phatak may copy it, so that Future Me can remind me what I am saving for. One day I will be glad I waited.",
+    futureNote: "Record only yourself. The recording stays on this phone. It goes to Sarvam only to make your reminder.",
+    futureRecord: "Record my voice", futureMaking: "Making your reminder", futureUnclear: "I could not hear those words clearly. Find a quiet place and read them again.",
+    futureReady: "Your reminder is ready. You will find it at the closed gate.", futureHear: "Hear Future You", futureAgain: "Record again", futureDelete: "Delete my voice",
     askTitle: "Ask Phatak", askHelp: "Ask me anything about your money this month.", askMore: "Ask something else", askTry: "Or try one of these",
     askSample1: "Can I buy a jacket for 2,000 rupees?", askSample2: "Where did my money go?", askSample3: "How much can I spend each day?",
     askYes: "Yes, {amount} fits. {name} will have {left} left.", askNo: "Not this month. {name} would go {over} over, and no other budget can cover it.",
@@ -69,6 +76,8 @@ export const en = {
     help: "That matters more than a budget. Go ahead, and take care.",
     cost: "This takes {over} out of \"{name}\". Worth it?",
     costNothing: "This is {over} over, and no other budget has that much left.",
+    /** Said in the person's own copied voice. One sentence without a pause, because the copied voice adds stray sounds at pauses. */
+    future: "Skip this one today and we get closer to our {goal}.",
     noOrders: "Nice try. This gate takes reasons, not orders.",
     gentle: "Please go easy on yourself. This is only a budget.",
     /** Tele-MANAS is the Government of India's free, 24-hour mental health line. */

@@ -42,5 +42,15 @@ export const api = {
     if (corrected) form.set("corrected", "yes");
     return (await sendFor("listen", form, listenReply)).text;
   },
+  /** @returns the reminder in their own voice, or null if the consent sentence was not heard */
+  future: async (voice: Blob, readIn: Language, language: Language, goal: string) => {
+    const form = new FormData();
+    form.set("audio", new File([voice], "voice.wav", { type: "audio/wav" }));
+    form.set("readIn", readIn);
+    form.set("language", language);
+    form.set("goal", goal);
+    const response = await send("future", form);
+    return response.status === 204 ? null : response.blob();
+  },
   speak: async (language: Language, text: string) => (await send("speak", { language, text })).blob(),
 };

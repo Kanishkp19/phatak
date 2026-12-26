@@ -38,10 +38,13 @@ export const convinceRequest = z.object({
   sources: z.array(z.object({ category, leftPaise: paise })).max(CATEGORY_IDS.length),
   turns: z.array(z.object({ said: z.string().trim().min(1).max(MAX_SPEECH), reply: z.string().max(MAX_SPEECH).nullable() })).min(1).max(2),
 });
-/** joke is the AI part of reply, sent back on the next turn so it does not repeat itself. */
-export const convinceReply = z.object({ reply: z.string(), joke: z.string(), source: category.nullable(), essential: z.boolean() });
+/** joke is the AI part of reply, sent back on the next turn so it does not repeat itself. serious means this is no moment for a nudge to save. */
+export const convinceReply = z.object({ reply: z.string(), joke: z.string(), source: category.nullable(), essential: z.boolean(), serious: z.boolean() });
 
 export const speakRequest = z.object({ language, text: z.string().trim().min(1).max(MAX_SPEECH) });
+const MAX_GOAL = 40;
+/** Sent as a form, with the recording. */
+export const futureRequest = z.object({ readIn: language, language, goal: z.string().trim().min(1).max(MAX_GOAL) });
 export const listenReply = z.object({ text: z.string() });
 
 export type GoalReply = z.infer<typeof goalReply>;

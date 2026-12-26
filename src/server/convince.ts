@@ -108,7 +108,7 @@ async function joke(request: ConvinceRequest): Promise<string> {
 /**
  * Answers the person's case for overspending. It only talks: it cannot approve or move money.
  * @param request the facts and what they said
- * @returns a reply to show and speak, the budget it named, and whether this is urgent
+ * @returns a reply to show and speak, the budget it named, whether this is urgent, and whether it is no moment for a reminder
  */
 export async function convince(request: ConvinceRequest): Promise<ConvinceReply> {
   const { help, crisis, noOrders, gentle } = LOCALES[request.language].replies;
@@ -117,10 +117,10 @@ export async function convince(request: ConvinceRequest): Promise<ConvinceReply>
   const [kind, line] = await Promise.allSettled([kindOf(said), joke(request)]);
   if (kind.status === "rejected") console.error("[convince]", kind.reason instanceof Error ? kind.reason.message : "unknown error");
   // Without the urgency check a joke could land badly, so then say only the facts.
-  if (kind.status === "rejected") return { reply: costLine(request), joke: "", source, essential: false };
-  if (kind.value === "urgent") return { reply: help, joke: "", source, essential: true };
-  if (kind.value === "crisis") return { reply: crisis, joke: "", source, essential: false };
+  if (kind.status === "rejected") return { reply: costLine(request), joke: "", source, essential: false, serious: true };
+  if (kind.value === "urgent") return { reply: help, joke: "", source, essential: true, serious: true };
+  if (kind.value === "crisis") return { reply: crisis, joke: "", source, essential: false, serious: true };
   const drafted = line.status === "fulfilled" ? line.value : "";
   const wit = { command: noOrders, low: gentle, ordinary: drafted }[kind.value];
-  return { reply: `${wit} ${costLine(request)}`.trim(), joke: wit, source, essential: false };
+  return { reply: `${wit} ${costLine(request)}`.trim(), joke: wit, source, essential: false, serious: kind.value === "low" };
 }

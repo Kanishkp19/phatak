@@ -16,13 +16,14 @@ type Props = {
   onSpend: () => void;
   onAsk: () => void;
   onGoal: () => void;
+  onFuture: () => void;
   onEdit: () => void;
   onMonth: () => void;
   onConfirm: (payment: Payment) => void;
 };
 
 /** What is left this month, and the way in to a payment. */
-export function Home({ t, language, state, now, note, onScan, onSpend, onAsk, onGoal, onEdit, onMonth, onConfirm }: Props) {
+export function Home({ t, language, state, now, note, onScan, onSpend, onAsk, onGoal, onFuture, onEdit, onMonth, onConfirm }: Props) {
   const rows = CATEGORY_IDS
     .map((id) => ({ id, limit: limitFor(state, id, now), left: leftIn(state, id, now) }))
     .filter(({ limit, left }) => limit > 0 || left < 0);
@@ -43,6 +44,7 @@ export function Home({ t, language, state, now, note, onScan, onSpend, onAsk, on
         <p className="text-lg">{t.leftThisMonth}, {days === 1 ? t.lastDay : fill(t.daysLeft, { n: days })}</p>
       </div>
       <GoalCard t={t} language={language} state={state} now={now} onOpen={onGoal} />
+      {state.goal && <button type="button" className="button-quiet -mt-4" onClick={onFuture}>{t.futureStart}</button>}
       <button type="button" className="button-plain" onClick={onAsk}>{t.askTitle}</button>
       <ul className="grid gap-4">
         {rows.map(({ id, limit, left }) => (

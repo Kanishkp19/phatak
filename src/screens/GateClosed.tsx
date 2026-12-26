@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Barrier } from "@/components/Barrier";
 import { SpeakOrType } from "@/components/SpeakOrType";
+import { useFutureYou } from "@/hooks/useFutureYou";
 import { useVoice } from "@/hooks/useVoice";
 import { api } from "@/lib/api";
 import type { Check } from "@/lib/budget";
@@ -38,6 +39,9 @@ export function GateClosed({ t, language, category, paise, check, daysLeft, goal
   const names = CATEGORY_NAMES[language];
   const over = formatRupees(check.overPaise);
   const last = turns.at(-1);
+  const future = useFutureYou(language, goal);
+  // After an emergency, a crisis or a reply that never came, a nudge to save would be wrong.
+  const canRemind = future.ready && !busy && turns.every(({ answer }) => answer && !answer.serious);
 
   async function argue(said: string) {
     setBusy(true);
@@ -63,6 +67,11 @@ export function GateClosed({ t, language, category, paise, check, daysLeft, goal
         <h2 className="title text-5xl text-stop">{fill(t.closedTitle, { over })}</h2>
         <p className="mt-1 text-lg">{fill(t.closedHelp, { name: names[category], left: formatRupees(Math.max(0, check.leftPaise)), amount: formatRupees(paise) })}</p>
       </div>
+      {canRemind && (
+        <button type="button" className="button-plain border-marigold bg-white text-left" onClick={() => { voice.silence(); future.play(); }}>
+          <span>{t.futureHear}<span className="block text-base font-normal">{future.line}</span></span>
+        </button>
+      )}
       <div aria-live="polite" className="grid gap-4 empty:hidden">
         {turns.map(({ said, answer }, index) => (
           <div key={index} className="grid gap-2">
@@ -74,12 +83,12 @@ export function GateClosed({ t, language, category, paise, check, daysLeft, goal
         ))}
       </div>
       {last?.answer && !busy && (
-        <button type="button" className="button-quiet" onClick={() => last.answer && void voice.speak(language, last.answer.reply)}>{t.replay}</button>
+        <button type="button" className="button-quiet" onClick={() => { future.silence(); if (last.answer) void voice.speak(language, last.answer.reply); }}>{t.replay}</button>
       )}
       {!last && <p>{t.convinceHelp}</p>}
       {last && !busy && <Choices t={t} language={language} check={check} essential={last.answer?.essential ?? false} onMove={onMove} onOver={onOver} />}
       {turns.length < MAX_TURNS && !last?.answer?.essential && (
-        <SpeakOrType key={turns.length} t={t} label={last ? t.tryAgain : t.convince} busy={busy ? t.thinking : null} onWords={(words) => { voice.silence(); void argue(words); }} />
+        <SpeakOrType key={turns.length} t={t} label={last ? t.tryAgain : t.convince} busy={busy ? t.thinking : null} onWords={(words) => { voice.silence(); future.silence(); void argue(words); }} />
       )}
       {!busy && <button type="button" className="button-plain" onClick={onStop}>
         <span>{t.dontPay}{goal && <span className="block text-base font-normal">{fill(t.goalGate, { amount: formatRupees(paise), goal })}</span>}</span>
