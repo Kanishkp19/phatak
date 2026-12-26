@@ -29,7 +29,7 @@ const STYLE: Record<JokeLanguage, string> = {
   en: `Write simple, friendly Indian English.
 Examples of the tone:
 "It was on sale" -> "Fifty percent off, and still one hundred percent unplanned."
-"I will save from tomorrow" -> "Tomorrow has heard that promise so often, it has stopped picking up."
+"I will save from tomorrow" -> "That is a lovely plan. I think I heard it yesterday too."
 "You idiot, just open" -> "I have been shouted at by express trains. Please, continue."
 "asdf" -> "I guard trains, not riddles. One more time, please."`,
   hi: `Write everyday spoken Hindi in Devanagari. Say aap. Avoid verb forms that assume the person is a man or a woman.
