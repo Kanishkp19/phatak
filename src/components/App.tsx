@@ -6,7 +6,7 @@ import { Barrier } from "@/components/Barrier";
 import { Screens } from "@/components/Screens";
 import { usePhatak } from "@/hooks/usePhatak";
 import type { BudgetState } from "@/lib/budget";
-import type { Language } from "@/lib/categories";
+import { htmlLang, type Language, LANGUAGE_NAMES, LANGUAGES, toLanguage } from "@/lib/languages";
 import { saveLanguage, useLanguage, useSavedState } from "@/lib/store";
 import { STRINGS } from "@/lib/strings";
 
@@ -14,14 +14,16 @@ import { STRINGS } from "@/lib/strings";
 export function App() {
   const saved = useSavedState();
   const language = useLanguage();
-  useEffect(() => { document.documentElement.lang = language === "hi" ? "hi" : "en-IN"; }, [language]);
+  useEffect(() => { document.documentElement.lang = htmlLang(language); }, [language]);
 
   return (
     <div className="mx-auto grid min-h-dvh w-full max-w-md grid-cols-1 content-start gap-5 px-5 pt-5 pb-8">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="title text-3xl">{language === "hi" ? "फाटक" : "Phatak"}</h1>
-        <button type="button" lang={language === "hi" ? "en" : "hi"} className="min-h-11 rounded-full border-2 border-ink px-4 font-bold"
-          onClick={() => saveLanguage(language === "hi" ? "en" : "hi")}>{language === "hi" ? "English" : "हिन्दी"}</button>
+        <h1 className="title text-3xl">{STRINGS[language].guard}</h1>
+        <select aria-label={STRINGS[language].language} value={language} onChange={(event) => saveLanguage(toLanguage(event.target.value) ?? "en")}
+          className="min-h-11 max-w-40 rounded-full border-2 border-ink bg-paper px-4 font-bold">
+          {LANGUAGES.map((id) => <option key={id} value={id} lang={htmlLang(id)}>{LANGUAGE_NAMES[id]}</option>)}
+        </select>
       </header>
       {saved === undefined ? <Barrier open={false} /> : <Loaded saved={saved} language={language} />}
     </div>

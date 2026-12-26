@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 import { CATEGORY_IDS } from "./categories";
+import { LANGUAGES } from "./languages";
 
 const MAX_SPEECH = 600;
 const MAX_PAYEE = 120;
-const language = z.enum(["en", "hi"]);
+const language = z.enum(LANGUAGES);
 const category = z.enum(CATEGORY_IDS);
 const paise = z.number().int().nonnegative().max(1e10);
 

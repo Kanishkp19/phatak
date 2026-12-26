@@ -32,13 +32,15 @@ label:has(input:focus-visible) {
     padding: 0.625rem 0.875rem;
   }
   .title {
-    font-family: var(--font-baloo), sans-serif;
+    font-family: var(--font-baloo), var(--font-bn), var(--font-ta), var(--font-te), var(--font-gu), var(--font-kn), var(--font-ml), var(--font-pa), var(--font-od), sans-serif;
     font-weight: 800;
     line-height: 1.1;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
-  :lang(hi) .title {
-    line-height: 1.3;
+  /* Indian scripts have marks above and below the line. */
+  .title:not(:lang(en)) {
+    line-height: 1.35;
   }
   .chip {
     display: inline-flex;

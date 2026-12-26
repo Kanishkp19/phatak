@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Hind } from "next/font/google";
 
+import { FONT_VARIABLES } from "./fonts";
 import "./globals.css";
-
-const display = Baloo_2({ variable: "--font-baloo", subsets: ["latin", "devanagari"] });
-const body = Hind({ variable: "--font-hind", weight: ["400", "600", "700"], subsets: ["latin", "devanagari"] });
 
 export const metadata: Metadata = {
   title: "Phatak",
@@ -15,7 +12,7 @@ export const viewport: Viewport = { themeColor: "#FFF8EC" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable}`}>
+    <html lang="en-IN" className={FONT_VARIABLES}>
       <body>{children}</body>
     </html>
   );

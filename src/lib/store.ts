@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { type BudgetState, budgetStateSchema } from "./budget";
-import type { Language } from "./categories";
+import { type Language, toLanguage } from "./languages";
 
 const STATE_KEY = "phatak-state";
 const LANGUAGE_KEY = "phatak-language";
@@ -65,7 +65,7 @@ export function saveState(state: BudgetState | null): void {
 
 /** @returns the chosen language, English until the person changes it */
 export function useLanguage(): Language {
-  return useSyncExternalStore<Language>(subscribe, () => (read(LANGUAGE_KEY) === "hi" ? "hi" : "en"), () => "en");
+  return useSyncExternalStore<Language>(subscribe, () => toLanguage(read(LANGUAGE_KEY)) ?? "en", () => "en");
 }
 
 /** Remembers the chosen language on this phone. */
