@@ -6,6 +6,8 @@ const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 40;
 const MAX_VISITORS = 5000;
 const MAX_JSON_BYTES = 10_000;
+const MAX_AUDIO_BYTES = 2_000_000;
+const MAX_FORM_BYTES = MAX_AUDIO_BYTES + 10_000;
 
 // Held in memory, so each server copy counts separately. It slows abuse; it is not a hard cap.
 const visits = new Map<string, { count: number; resetAt: number }>();
@@ -50,4 +52,19 @@ export async function readJson<T extends z.ZodType>(request: Request, shape: T):
   const text = await request.text();
   if (text.length > MAX_JSON_BYTES) throw new SyntaxError("Body too large");
   return shape.parse(JSON.parse(text));
+}
+
+/**
+ * Reads a form that carries a recording.
+ * @returns the recording, and the rest of the form
+ * @throws if there is no usable recording in it
+ */
+export async function readRecording(request: Request): Promise<{ audio: File; form: FormData }> {
+  if (Number(request.headers.get("content-length") ?? Infinity) > MAX_FORM_BYTES) throw new SyntaxError("Audio too large");
+  const form = await request.formData();
+  const audio = form.get("audio");
+  if (!(audio instanceof File) || !audio.size || audio.size > MAX_AUDIO_BYTES || !audio.type.startsWith("audio/")) {
+    throw new SyntaxError("Not a usable recording");
+  }
+  return { audio, form };
 }

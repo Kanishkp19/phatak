@@ -35,9 +35,11 @@ export const api = {
     return (await sendFor("bill", form, spendReply, PICTURE_TIMEOUT_MS)).items;
   },
   convince: (request: ConvinceRequest): Promise<ConvinceReply> => sendFor("convince", request, convinceReply),
-  listen: async (audio: File) => {
+  /** corrected keeps only the final version of what they said: "200, no wait, 250" becomes 250. */
+  listen: async (audio: File, corrected: boolean) => {
     const form = new FormData();
     form.set("audio", audio);
+    if (corrected) form.set("corrected", "yes");
     return (await sendFor("listen", form, listenReply)).text;
   },
   speak: async (language: Language, text: string) => (await send("speak", { language, text })).blob(),

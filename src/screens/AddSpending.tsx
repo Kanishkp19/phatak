@@ -67,7 +67,7 @@ export function AddSpending({ t, language, onSave, onBack }: Props) {
         <h2 className="title text-4xl">{t.spendTitle}</h2>
         <p className="text-lg">{t.spendHelp}</p>
         <p className="border-l-4 border-marigold pl-3">{t.spendExample}</p>
-        <SpeakOrType t={t} label={t.speak} busy={busy || null} onWords={readWords} />
+        <SpeakOrType corrected t={t} label={t.speak} busy={busy || null} onWords={readWords} />
         {!busy && <BillPhoto t={t} onPick={readPhoto} />}
         {problem && <p role="alert" className="text-stop">{problem}</p>}
         <button type="button" className="button-quiet" onClick={() => setRows([blank()])}>{t.fillMyself}</button>

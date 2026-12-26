@@ -13,11 +13,13 @@ type Props = {
   label: string;
   /** What to show while the words are being answered, or null when idle. */
   busy: string | null;
+  /** Keep only the final version when people correct themselves. Off where their exact words matter. */
+  corrected?: boolean;
   onWords: (words: string) => void;
 };
 
 /** One big button to talk, with typing always available. */
-export function SpeakOrType({ t, label, busy, onWords }: Props) {
+export function SpeakOrType({ t, label, busy, corrected = false, onWords }: Props) {
   const [hearing, setHearing] = useState(false);
   const [typing, setTyping] = useState(false);
   const [problem, setProblem] = useState("");
@@ -28,7 +30,7 @@ export function SpeakOrType({ t, label, busy, onWords }: Props) {
   async function hear(clip: File) {
     setHearing(true);
     try {
-      const words = clip.size ? await api.listen(clip) : "";
+      const words = clip.size ? await api.listen(clip, corrected) : "";
       if (words) onWords(words.slice(0, MAX_LENGTH));
       else setProblem(t.notHeard);
     } catch {

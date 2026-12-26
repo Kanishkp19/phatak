@@ -52,7 +52,7 @@ export function GoalForm({ t, language, goal, now, onSave, onBack }: Props) {
         <h2 className="title text-4xl">{t.goalTitle}</h2>
         <p className="text-lg">{t.goalHelp}</p>
         <p className="border-l-4 border-marigold pl-3">{t.goalExample}</p>
-        <SpeakOrType t={t} label={t.speak} busy={busy ? t.thinking : null} onWords={(words) => void read(words)} />
+        <SpeakOrType corrected t={t} label={t.speak} busy={busy ? t.thinking : null} onWords={(words) => void read(words)} />
         {problem && <p role="alert" className="text-stop">{problem}</p>}
         <button type="button" className="button-quiet" onClick={() => setDraft(asDraft("", 0, null))}>{t.fillMyself}</button>
         <button type="button" className="button-quiet" onClick={onBack}>{t.back}</button>

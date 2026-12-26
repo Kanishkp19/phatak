@@ -1,4 +1,4 @@
-// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages|bill|ask|goal]
+// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages|bill|ask|goal|dictate]
 import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3101";
@@ -224,3 +224,33 @@ async function checkGoal([text, wantRupees, wantBy], index) {
 
 if (only === "ask") report("Understanding questions", await runAll([...QUESTIONS, ...LANGUAGE_QUESTIONS], checkQuestion));
 if (only === "goal") report("Reading resolutions", await runAll(GOALS, checkGoal));
+
+// People change their mind mid-sentence. Only the last amount should count, for the right thing.
+const CORRECTIONS = {
+  en: ["I spent 200 on an auto, no wait, 250, and 40 on chai.", "I want to save twenty thousand, actually no, twenty five thousand for a bike."],
+  hi: ["ऑटो में दो सौ लगे, नहीं नहीं, ढाई सौ लगे, और चाय चालीस की।", "बाइक के लिए बीस हज़ार, नहीं नहीं, पच्चीस हज़ार बचाने हैं।"],
+  bn: ["অটোতে দুশো টাকা, না না, আড়াইশো টাকা লেগেছে, আর চায়ে চল্লিশ।", "বাইকের জন্য কুড়ি হাজার, না না, পঁচিশ হাজার টাকা জমাতে চাই।"],
+  ta: ["ஆட்டோவுக்கு இருநூறு, இல்லை இல்லை, இருநூற்று ஐம்பது, டீக்கு நாற்பது.", "பைக் வாங்க இருபதாயிரம், இல்லை இல்லை, இருபத்தைந்தாயிரம் சேமிக்க வேண்டும்."],
+  te: ["ఆటోకి రెండు వందలు, కాదు కాదు, రెండు వందల యాభై, టీకి నలభై.", "బైక్ కోసం ఇరవై వేలు, కాదు కాదు, ఇరవై ఐదు వేలు దాచాలి."],
+  mr: ["रिक्षाला दोनशे, नाही नाही, अडीचशे लागले, आणि चहाला चाळीस.", "बाईकसाठी वीस हजार, नाही नाही, पंचवीस हजार वाचवायचे आहेत."],
+  gu: ["રિક્ષામાં બસો, ના ના, અઢીસો થયા, અને ચાના ચાલીસ.", "બાઇક માટે વીસ હજાર, ના ના, પચીસ હજાર બચાવવા છે."],
+  kn: ["ಆಟೋಗೆ ಇನ್ನೂರು, ಅಲ್ಲ ಅಲ್ಲ, ಇನ್ನೂರ ಐವತ್ತು, ಚಹಾಗೆ ನಲವತ್ತು.", "ಬೈಕ್‌ಗೆ ಇಪ್ಪತ್ತು ಸಾವಿರ, ಅಲ್ಲ ಅಲ್ಲ, ಇಪ್ಪತ್ತೈದು ಸಾವಿರ ಉಳಿಸಬೇಕು."],
+  ml: ["ഓട്ടോയ്ക്ക് ഇരുനൂറ്, അല്ല അല്ല, ഇരുനൂറ്റി അമ്പത്, ചായയ്ക്ക് നാല്പത്.", "ബൈക്കിന് ഇരുപതിനായിരം, അല്ല അല്ല, ഇരുപത്തയ്യായിരം സേവ് ചെയ്യണം."],
+  pa: ["ਆਟੋ ਵਿੱਚ ਦੋ ਸੌ, ਨਹੀਂ ਨਹੀਂ, ਢਾਈ ਸੌ ਲੱਗੇ, ਤੇ ਚਾਹ ਦੇ ਚਾਲੀ।", "ਬਾਈਕ ਲਈ ਵੀਹ ਹਜ਼ਾਰ, ਨਹੀਂ ਨਹੀਂ, ਪੱਚੀ ਹਜ਼ਾਰ ਬਚਾਉਣੇ ਹਨ।"],
+  od: ["ଅଟୋରେ ଦୁଇଶହ, ନା ନା, ଅଢ଼େଇଶହ ଲାଗିଲା, ଆଉ ଚା ପାଇଁ ଚାଳିଶ।", "ବାଇକ ପାଇଁ କୋଡ଼ିଏ ହଜାର, ନା ନା, ପଚିଶ ହଜାର ସଞ୍ଚୟ କରିବାକୁ ଚାହେଁ।"],
+};
+const WANT_CORRECTED = JSON.stringify([["travel", 250], ["eatingOut", 40]]);
+
+async function checkCorrection([id, isGoal, text]) {
+  const visitor = `eval-dictate-${id}-${isGoal}`;
+  const form = new FormData();
+  form.set("audio", new File([await (await post("speak", { language: id, text }, visitor)).response.arrayBuffer()], "a.mp3", { type: "audio/mpeg" }));
+  form.set("corrected", "yes");
+  const { response, seconds } = await post("listen", form, visitor);
+  const { text: heard } = await response.json();
+  const got = await (await post(isGoal ? "goal" : "spend", { text: heard }, visitor)).response.json();
+  const found = isGoal ? got.targetPaise / 100 : JSON.stringify((got.items ?? []).map(({ category, paise }) => [category, paise / 100]));
+  return { pass: found === (isGoal ? 25000 : WANT_CORRECTED), seconds, show: true, line: `${id} ${heard}\n        got ${found}` };
+}
+
+if (only === "dictate") report("Changing your mind aloud", await runAll(Object.entries(CORRECTIONS).flatMap(([id, [spent, goal]]) => [[id, false, spent], [id, true, goal]]), checkCorrection));

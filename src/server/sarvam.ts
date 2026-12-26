@@ -137,6 +137,27 @@ export async function hear(audio: File): Promise<string> {
   return z.object({ transcript: z.string() }).parse(await call("/speech-to-text", form)).transcript.trim();
 }
 
+/** Without this, "200 on an auto, no wait, 250" loses the auto. */
+const KEEP_THE_REASON = "When the speaker corrects an amount, keep only the corrected amount, but always keep what the money was for.";
+
+/**
+ * Writes down what someone meant with Dictate: "200, no wait, 250" becomes 250. If Dictate fails, Saaras listens instead.
+ * @param audio a recording of up to 30 seconds
+ * @returns the finished words, empty if nothing was heard
+ * @throws if Dictate and Saaras both fail
+ */
+export async function hearFinal(audio: File): Promise<string> {
+  const form = new FormData();
+  form.set("file", audio);
+  form.set("style", JSON.stringify({ preset: "clean", rules: KEEP_THE_REASON }));
+  try {
+    return z.object({ text: z.string() }).parse(await call("/v2/dictate", form)).text.trim();
+  } catch (error) {
+    console.error("[dictate]", error instanceof Error ? error.message : "unknown error");
+    return hear(audio);
+  }
+}
+
 /**
  * Turns text into speech with Bulbul.
  * @param text what to say
