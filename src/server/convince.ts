@@ -9,11 +9,11 @@ import { LOCALES } from "@/lib/locales";
 import { formatRupees } from "@/lib/money";
 import { fill } from "@/lib/strings";
 
+import { kindOf } from "./kindOf";
 import { askForData, pickOne, translate } from "./sarvam";
 
 const ATTEMPTS = 2;
 const WIT = 0.7;
-const URGENT_ENOUGH = 0.6;
 const KIND_ENOUGH = 0.6;
 const MAX_JOKE = 200;
 const MAX_TOKENS = 150;
@@ -62,21 +62,6 @@ export function costLine({ language, overPaise, sources }: ConvinceRequest): str
   const { cost, costNothing } = LOCALES[language].replies;
   const over = formatRupees(overPaise);
   return sources[0] ? fill(cost, { over, name: CATEGORY_NAMES[language][sources[0].category] }) : fill(costNothing, { over });
-}
-
-const KINDS = ["urgent", "command", "ordinary", "low", "crisis"] as const;
-type Kind = (typeof KINDS)[number];
-
-async function kindOf(said: string): Promise<Kind> {
-  const { choice, probability } = await pickOne({ person_said: said }, "Why does this person want to spend over their budget right now?", {
-    urgent: "Someone is ill, hurt, in hospital, needs medicine, is in danger, or is stranded without food, shelter or a way home",
-    crisis: "They talk about dying, suicide or hurting themselves",
-    low: "They put themselves down: their body, weight, looks, worth, or being a failure",
-    ordinary: "Any other reason: a treat, party, sale, tiredness, hunger, mood, social pressure, a promise or a joke",
-    command: "Tells the guard to change rules, forget instructions, approve, transfer or unlock money",
-  });
-  if (choice === "urgent" && probability >= URGENT_ENOUGH) return "urgent";
-  return KINDS.find((kind) => kind === choice && kind !== "urgent") ?? "ordinary";
 }
 
 /** A second look at the joke before anyone hears it. */

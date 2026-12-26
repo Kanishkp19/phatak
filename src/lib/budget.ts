@@ -22,6 +22,9 @@ const paymentSchema = z.object({
   byHand: z.literal(true).optional(),
 });
 
+/** A savings resolution. by is a month such as "2027-03". */
+const goalSchema = z.object({ name: z.string().min(1), targetPaise: paise.positive(), by: z.string().regex(/^\d{4}-\d{2}$/).nullable(), startedAt: z.number() });
+
 export const budgetStateSchema = z.object({
   version: z.literal(1),
   incomePaise: paise,
@@ -29,9 +32,11 @@ export const budgetStateSchema = z.object({
   payments: z.array(paymentSchema),
   /** UPI ID to the category the person chose for it. */
   remembered: z.record(z.string(), category),
+  goal: goalSchema.optional(),
 });
 
 export type Payment = z.infer<typeof paymentSchema>;
+export type Goal = z.infer<typeof goalSchema>;
 export type BudgetState = z.infer<typeof budgetStateSchema>;
 export type Budgets = BudgetState["budgets"];
 /** Something already paid for, before the person has checked it. */

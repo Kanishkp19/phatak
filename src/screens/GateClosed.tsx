@@ -23,13 +23,15 @@ type Props = {
   paise: number;
   check: Check;
   daysLeft: number;
+  /** What they are saving for, if they have a resolution. */
+  goal: string | undefined;
   onMove: (from: Category) => void;
   onOver: () => void;
   onStop: () => void;
 };
 
 /** The barrier is down. Make your case, then choose where the money comes from or walk away. */
-export function GateClosed({ t, language, category, paise, check, daysLeft, onMove, onOver, onStop }: Props) {
+export function GateClosed({ t, language, category, paise, check, daysLeft, goal, onMove, onOver, onStop }: Props) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const voice = useVoice();
@@ -79,7 +81,9 @@ export function GateClosed({ t, language, category, paise, check, daysLeft, onMo
       {turns.length < MAX_TURNS && !last?.answer?.essential && (
         <SpeakOrType key={turns.length} t={t} label={last ? t.tryAgain : t.convince} busy={busy ? t.thinking : null} onWords={(words) => { voice.silence(); void argue(words); }} />
       )}
-      {!busy && <button type="button" className="button-plain" onClick={onStop}>{t.dontPay}</button>}
+      {!busy && <button type="button" className="button-plain" onClick={onStop}>
+        <span>{t.dontPay}{goal && <span className="block text-base font-normal">{fill(t.goalGate, { amount: formatRupees(paise), goal })}</span>}</span>
+      </button>}
     </section>
   );
 }

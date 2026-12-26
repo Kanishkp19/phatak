@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { addPayment, type BudgetState, type Budgets, checkPayment, EMPTY_STATE, leftIn, type Payment, removeByHand, setStatus, type Spending } from "@/lib/budget";
+import { addPayment, type BudgetState, type Budgets, checkPayment, EMPTY_STATE, type Goal, leftIn, type Payment, removeByHand, setStatus, type Spending } from "@/lib/budget";
 import { CATEGORY_IDS, CATEGORY_NAMES, type Category, type Language } from "@/lib/categories";
 import { demoState } from "@/lib/demo";
 import type { Draft } from "@/lib/draft";
+import { goalProgress } from "@/lib/goal";
 import { formatRupees } from "@/lib/money";
 import { saveState } from "@/lib/store";
 import { fill, type Strings } from "@/lib/strings";
@@ -13,7 +14,7 @@ import type { UpiLink } from "@/lib/upiLink";
 
 /** Which screen is showing, and what it needs. */
 export type View =
-  | { name: "home" | "scan" | "month" | "spend" }
+  | { name: "home" | "scan" | "month" | "spend" | "ask" | "goal" }
   | { name: "edit"; incomePaise: number; budgets: Budgets }
   | { name: "check"; link: UpiLink }
   | { name: "closed" | "open"; draft: Draft }
@@ -82,8 +83,19 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
 
   function stop(draft: Draft) {
     if (!state) return;
-    store(addPayment(state, asPayment({ ...draft, move: null }, "avoided", Date.now())));
-    go(HOME, fill(t.resisted, { amount: formatRupees(draft.paise) }));
+    const at = Date.now();
+    const next = addPayment(state, asPayment({ ...draft, move: null }, "avoided", at));
+    store(next);
+    const progress = goalProgress(next, at);
+    const goal = next.goal && progress ? ` ${next.goal.name}: ${fill(t.goalSum, { done: formatRupees(progress.donePaise), target: formatRupees(next.goal.targetPaise) })}.` : "";
+    go(HOME, fill(t.resisted, { amount: formatRupees(draft.paise) }) + goal);
+  }
+
+  /** Changing a resolution keeps what already counts toward it. */
+  function saveGoal(goal: Omit<Goal, "startedAt"> | null) {
+    if (!state) return;
+    store({ ...state, goal: goal ? { ...goal, startedAt: state.goal?.startedAt ?? Date.now() } : undefined });
+    go(HOME, t.saved);
   }
 
   function answer(id: string, status: "paid" | "cancelled" | "unsure") {
@@ -109,7 +121,7 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
   }
 
   function startDemo() {
-    setDemo(demoState(Date.now()));
+    setDemo(demoState(Date.now(), t.demoGoal));
     go(HOME);
   }
 
@@ -124,7 +136,7 @@ export function usePhatak(saved: BudgetState | null, t: Strings, language: Langu
     go(HOME);
   }
 
-  return { state, view, note, now, isDemo: demo !== null, go, goHome: () => go(HOME), saveBudget, check, sent, stop, answer, addSpending, removeSpending, startDemo, leaveDemo, reset };
+  return { state, view, note, now, isDemo: demo !== null, go, goHome: () => go(HOME), saveBudget, check, sent, stop, answer, addSpending, removeSpending, saveGoal, startDemo, leaveDemo, reset };
 }
 
 export type Phatak = ReturnType<typeof usePhatak>;

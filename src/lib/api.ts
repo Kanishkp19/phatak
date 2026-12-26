@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { Language } from "./categories";
-import { budgetReply, type ConvinceReply, convinceReply, type ConvinceRequest, listenReply, sortReply, spendReply } from "./contracts";
+import { askReply, budgetReply, type ConvinceReply, convinceReply, type ConvinceRequest, goalReply, listenReply, sortReply, spendReply } from "./contracts";
 
 const TIMEOUT_MS = 25_000;
 const PICTURE_TIMEOUT_MS = 50_000;
@@ -27,6 +27,8 @@ export const api = {
   sort: async (payee: string, shopCode: string | null) => (await sendFor("sort", { payee: payee.slice(0, 120), shopCode }, sortReply)).category,
   budget: (text: string) => sendFor("budget", { text }, budgetReply),
   spend: async (text: string) => (await sendFor("spend", { text }, spendReply)).items,
+  goal: (text: string) => sendFor("goal", { text }, goalReply),
+  ask: (text: string, before: string[]) => sendFor("ask", { text, before }, askReply),
   bill: async (picture: File) => {
     const form = new FormData();
     form.set("picture", picture);

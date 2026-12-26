@@ -19,6 +19,16 @@ export const budgetReply = z.object({ incomePaise: paise, budgets: z.partialReco
 export const spendRequest = budgetRequest;
 export const spendReply = z.object({ items: z.array(z.object({ what: z.string(), category: category.nullable(), paise })) });
 
+export const goalRequest = budgetRequest;
+/** targetPaise is 0 when no amount was said. */
+export const goalReply = z.object({ name: z.string(), targetPaise: paise, by: z.string().nullable() });
+
+export const MAX_LOOKUPS = 3;
+export const LOOKUP_KINDS = ["afford", "left", "spent", "goal", "kept", "other"] as const;
+const lookup = z.object({ kind: z.enum(LOOKUP_KINDS), category: category.nullable(), paise });
+export const askRequest = z.object({ text: z.string().trim().min(1).max(MAX_SPEECH), before: z.array(z.string().max(MAX_SPEECH)).max(2) });
+export const askReply = z.object({ lookups: z.array(lookup).max(MAX_LOOKUPS), crisis: z.boolean() });
+
 export const convinceRequest = z.object({
   language,
   category,
@@ -34,5 +44,8 @@ export const convinceReply = z.object({ reply: z.string(), joke: z.string(), sou
 export const speakRequest = z.object({ language, text: z.string().trim().min(1).max(MAX_SPEECH) });
 export const listenReply = z.object({ text: z.string() });
 
+export type GoalReply = z.infer<typeof goalReply>;
+export type Lookup = z.infer<typeof lookup>;
+export type AskReply = z.infer<typeof askReply>;
 export type ConvinceRequest = z.infer<typeof convinceRequest>;
 export type ConvinceReply = z.infer<typeof convinceReply>;

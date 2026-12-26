@@ -1,5 +1,6 @@
 "use client";
 
+import { GoalCard } from "@/components/GoalCard";
 import { type BudgetState, daysLeft, leftIn, limitFor, monthPayments, type Payment } from "@/lib/budget";
 import { CATEGORY_IDS, CATEGORY_NAMES, type Language } from "@/lib/categories";
 import { formatRupees } from "@/lib/money";
@@ -13,13 +14,15 @@ type Props = {
   note: string;
   onScan: () => void;
   onSpend: () => void;
+  onAsk: () => void;
+  onGoal: () => void;
   onEdit: () => void;
   onMonth: () => void;
   onConfirm: (payment: Payment) => void;
 };
 
 /** What is left this month, and the way in to a payment. */
-export function Home({ t, language, state, now, note, onScan, onSpend, onEdit, onMonth, onConfirm }: Props) {
+export function Home({ t, language, state, now, note, onScan, onSpend, onAsk, onGoal, onEdit, onMonth, onConfirm }: Props) {
   const rows = CATEGORY_IDS
     .map((id) => ({ id, limit: limitFor(state, id, now), left: leftIn(state, id, now) }))
     .filter(({ limit, left }) => limit > 0 || left < 0);
@@ -39,6 +42,8 @@ export function Home({ t, language, state, now, note, onScan, onSpend, onEdit, o
         <p className="title text-6xl tabular-nums">{formatRupees(total)}</p>
         <p className="text-lg">{t.leftThisMonth}, {days === 1 ? t.lastDay : fill(t.daysLeft, { n: days })}</p>
       </div>
+      <GoalCard t={t} language={language} state={state} now={now} onOpen={onGoal} />
+      <button type="button" className="button-plain" onClick={onAsk}>{t.askTitle}</button>
       <ul className="grid gap-4">
         {rows.map(({ id, limit, left }) => (
           <li key={id} className="grid gap-1">
