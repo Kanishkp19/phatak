@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { addPayment, type BudgetState, type Budgets, checkPayment, EMPTY_STATE, type Payment, setStatus } from "@/lib/budget";
-import type { Category } from "@/lib/categories";
+import { addPayment, type BudgetState, type Budgets, checkPayment, EMPTY_STATE, leftIn, type Payment, removeByHand, setStatus, type Spending } from "@/lib/budget";
+import { CATEGORY_IDS, CATEGORY_NAMES, type Category, type Language } from "@/lib/categories";
 import { demoState } from "@/lib/demo";
 import type { Draft } from "@/lib/draft";
 import { formatRupees } from "@/lib/money";
@@ -13,7 +13,7 @@ import type { UpiLink } from "@/lib/upiLink";
 
 /** Which screen is showing, and what it needs. */
 export type View =
-  | { name: "home" | "scan" | "month" }
+  | { name: "home" | "scan" | "month" | "spend" }
   | { name: "edit"; incomePaise: number; budgets: Budgets }
   | { name: "check"; link: UpiLink }
   | { name: "closed" | "open"; draft: Draft }
@@ -29,8 +29,9 @@ function asPayment(draft: Draft, status: Payment["status"], at: number): Payment
  * Everything the person can do, and the screen it leads to.
  * @param saved the budget kept on this phone, or null on a first visit
  * @param t the words for messages
+ * @param language the language of budget names in messages
  */
-export function usePhatak(saved: BudgetState | null, t: Strings) {
+export function usePhatak(saved: BudgetState | null, t: Strings, language: Language) {
   const [demo, setDemo] = useState<BudgetState | null>(null);
   const [view, setView] = useState<View>(HOME);
   const [note, setNote] = useState("");
@@ -91,6 +92,22 @@ export function usePhatak(saved: BudgetState | null, t: Strings) {
     go(HOME, { paid: t.saved, cancelled: t.undone, unsure: t.savedUnsure }[status]);
   }
 
+  function addSpending(items: Spending[]) {
+    if (!state) return;
+    const at = Date.now();
+    const next = items.reduce((sum, { what, category, paise }) => (category
+      ? addPayment(sum, { id: crypto.randomUUID(), at, payee: what, category, paise, status: "paid", move: null, byHand: true })
+      : sum), state);
+    store(next);
+    const over = CATEGORY_IDS.filter((id) => items.some(({ category }) => category === id) && leftIn(next, id, at) < 0)
+      .map((id) => fill(t.nowOver, { name: CATEGORY_NAMES[language][id], over: formatRupees(-leftIn(next, id, at)) }));
+    go(HOME, [fill(t.added, { amount: formatRupees(items.reduce((sum, { paise }) => sum + paise, 0)) }), ...over].join(" "));
+  }
+
+  function removeSpending(id: string) {
+    if (state) store(removeByHand(state, id));
+  }
+
   function startDemo() {
     setDemo(demoState(Date.now()));
     go(HOME);
@@ -107,7 +124,7 @@ export function usePhatak(saved: BudgetState | null, t: Strings) {
     go(HOME);
   }
 
-  return { state, view, note, now, isDemo: demo !== null, go, goHome: () => go(HOME), saveBudget, check, sent, stop, answer, startDemo, leaveDemo, reset };
+  return { state, view, note, now, isDemo: demo !== null, go, goHome: () => go(HOME), saveBudget, check, sent, stop, answer, addSpending, removeSpending, startDemo, leaveDemo, reset };
 }
 
 export type Phatak = ReturnType<typeof usePhatak>;

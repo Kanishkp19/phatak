@@ -7,10 +7,10 @@ import { CATEGORY_NAMES, type Language } from "@/lib/categories";
 import { formatRupees } from "@/lib/money";
 import { fill, type Strings } from "@/lib/strings";
 
-type Props = { t: Strings; language: Language; state: BudgetState; now: number; onOpen: (payment: Payment) => void; onReset: () => void; onBack: () => void };
+type Props = { t: Strings; language: Language; state: BudgetState; now: number; onOpen: (payment: Payment) => void; onRemove: (id: string) => void; onReset: () => void; onBack: () => void };
 
 /** Every payment and refusal this month. */
-export function Month({ t, language, state, now, onOpen, onReset, onBack }: Props) {
+export function Month({ t, language, state, now, onOpen, onRemove, onReset, onBack }: Props) {
   const [asking, setAsking] = useState(false);
   const payments = monthPayments(state, now);
   const kept = payments.filter((p) => p.status === "avoided").reduce((sum, p) => sum + p.paise, 0);
@@ -29,7 +29,8 @@ export function Month({ t, language, state, now, onOpen, onReset, onBack }: Prop
             <span>{names[payment.category]}{payment.move && `, ${fill(t.from, { name: names[payment.move.from] })}`}</span>
             {payment.status === "unsure"
               ? <button type="button" className="underline" onClick={() => onOpen(payment)}>{t.status.unsure}</button>
-              : <span>{t.status[payment.status]}</span>}
+              : <span>{payment.byHand ? t.byHand : t.status[payment.status]}</span>}
+            {payment.byHand && <button type="button" className="col-start-2 min-h-11 justify-self-end underline" aria-label={`${t.takeOut}: ${payment.payee || t.noName}`} onClick={() => onRemove(payment.id)}>{t.takeOut}</button>}
           </li>
         ))}
       </ul>

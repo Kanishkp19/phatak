@@ -12,13 +12,14 @@ type Props = {
   now: number;
   note: string;
   onScan: () => void;
+  onSpend: () => void;
   onEdit: () => void;
   onMonth: () => void;
   onConfirm: (payment: Payment) => void;
 };
 
 /** What is left this month, and the way in to a payment. */
-export function Home({ t, language, state, now, note, onScan, onEdit, onMonth, onConfirm }: Props) {
+export function Home({ t, language, state, now, note, onScan, onSpend, onEdit, onMonth, onConfirm }: Props) {
   const rows = CATEGORY_IDS
     .map((id) => ({ id, limit: limitFor(state, id, now), left: leftIn(state, id, now) }))
     .filter(({ limit, left }) => limit > 0 || left < 0);
@@ -53,6 +54,7 @@ export function Home({ t, language, state, now, note, onScan, onEdit, onMonth, o
           </li>
         ))}
       </ul>
+      <button type="button" className="button-plain" onClick={onSpend}>{t.addSpending}</button>
       <div className="grid grid-cols-2 gap-3">
         <button type="button" className="button-quiet" onClick={onEdit}>{t.editBudget}</button>
         <button type="button" className="button-quiet" onClick={onMonth}>{t.history}</button>

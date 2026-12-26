@@ -18,6 +18,8 @@ const paymentSchema = z.object({
   status: z.enum(["paid", "unsure", "cancelled", "avoided"]),
   /** Where the missing money came from, when the budget was short. */
   move: z.object({ from: category, paise: paise.positive() }).nullable(),
+  /** Typed or spoken in, not sent through Phatak. */
+  byHand: z.literal(true).optional(),
 });
 
 export const budgetStateSchema = z.object({
@@ -32,6 +34,8 @@ export const budgetStateSchema = z.object({
 export type Payment = z.infer<typeof paymentSchema>;
 export type BudgetState = z.infer<typeof budgetStateSchema>;
 export type Budgets = BudgetState["budgets"];
+/** Something already paid for, before the person has checked it. */
+export type Spending = { what: string; category: Category | null; paise: number };
 export type Source = { category: Category; leftPaise: number };
 export type Check = { open: boolean; leftPaise: number; afterPaise: number; overPaise: number; sources: Source[] };
 
@@ -103,6 +107,11 @@ export function addPayment(state: BudgetState, payment: Payment): BudgetState {
     if (!allowed) throw new Error(`Cannot move money from ${move.from}`);
   }
   return { ...state, payments: [...state.payments, paymentSchema.parse(payment)] };
+}
+
+/** Removes spending that was added by hand. Payments sent through Phatak stay in the history. */
+export function removeByHand(state: BudgetState, id: string): BudgetState {
+  return { ...state, payments: state.payments.filter((payment) => payment.id !== id || !payment.byHand) };
 }
 
 /** Records what happened. Cancelling also undoes any money moved for that payment. */

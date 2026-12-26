@@ -5,6 +5,7 @@ import { type BudgetState, checkPayment, daysLeft } from "@/lib/budget";
 import type { Language } from "@/lib/categories";
 import type { Draft } from "@/lib/draft";
 import type { Strings } from "@/lib/strings";
+import { AddSpending } from "@/screens/AddSpending";
 import { CheckPayment } from "@/screens/CheckPayment";
 import { EditBudget } from "@/screens/EditBudget";
 import { GateClosed } from "@/screens/GateClosed";
@@ -28,16 +29,17 @@ export function Screens({ t, language, app }: Props) {
     return <Gate key={view.name} t={t} language={language} app={app} state={state} draft={view.draft} open={view.name === "open"} />;
   }
   if (view.name === "scan") return <Scan t={t} demo={app.isDemo} onLink={(link) => go({ name: "check", link })} onBack={goHome} />;
+  if (view.name === "spend") return <AddSpending t={t} language={language} onSave={app.addSpending} onBack={goHome} />;
   if (view.name === "check") {
     return <CheckPayment t={t} language={language} link={view.link} remembered={state.remembered[view.link.upiId]}
       onCheck={(category, paise) => app.check(view.link, category, paise)} onBack={goHome} />;
   }
   if (view.name === "month") {
-    return <Month t={t} language={language} state={state} now={now} onOpen={({ id }) => go({ name: "outcome", id })} onReset={app.reset} onBack={goHome} />;
+    return <Month t={t} language={language} state={state} now={now} onOpen={({ id }) => go({ name: "outcome", id })} onRemove={app.removeSpending} onReset={app.reset} onBack={goHome} />;
   }
   const payment = view.name === "outcome" && state.payments.find(({ id }) => id === view.id);
   if (payment) return <Outcome t={t} payment={payment} onAnswer={(status) => app.answer(payment.id, status)} />;
-  return <Home t={t} language={language} state={state} now={now} note={app.note} onScan={() => go({ name: "scan" })} onMonth={() => go({ name: "month" })}
+  return <Home t={t} language={language} state={state} now={now} note={app.note} onScan={() => go({ name: "scan" })} onMonth={() => go({ name: "month" })} onSpend={() => go({ name: "spend" })}
     onEdit={() => go({ name: "edit", incomePaise: state.incomePaise, budgets: state.budgets })} onConfirm={({ id }) => go({ name: "outcome", id })} />;
 }
 

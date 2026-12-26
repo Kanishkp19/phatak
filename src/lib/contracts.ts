@@ -15,6 +15,9 @@ export const sortReply = z.object({ category: category.nullable() });
 export const budgetRequest = z.object({ text: z.string().trim().min(1).max(MAX_SPEECH) });
 export const budgetReply = z.object({ incomePaise: paise, budgets: z.partialRecord(category, paise) });
 
+export const spendRequest = budgetRequest;
+export const spendReply = z.object({ items: z.array(z.object({ what: z.string(), category: category.nullable(), paise })) });
+
 export const convinceRequest = z.object({
   language,
   category,

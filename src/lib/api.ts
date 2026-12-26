@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { Language } from "./categories";
-import { budgetReply, type ConvinceReply, convinceReply, type ConvinceRequest, listenReply, sortReply } from "./contracts";
+import { budgetReply, type ConvinceReply, convinceReply, type ConvinceRequest, listenReply, sortReply, spendReply } from "./contracts";
 
 const TIMEOUT_MS = 25_000;
 
@@ -25,6 +25,7 @@ async function sendFor<T extends z.ZodType>(path: string, body: object | FormDat
 export const api = {
   sort: async (payee: string, shopCode: string | null) => (await sendFor("sort", { payee: payee.slice(0, 120), shopCode }, sortReply)).category,
   budget: (text: string) => sendFor("budget", { text }, budgetReply),
+  spend: async (text: string) => (await sendFor("spend", { text }, spendReply)).items,
   convince: (request: ConvinceRequest): Promise<ConvinceReply> => sendFor("convince", request, convinceReply),
   listen: async (audio: File) => {
     const form = new FormData();

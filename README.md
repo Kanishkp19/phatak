@@ -11,11 +11,13 @@ A phatak is the barrier at an Indian railway crossing. Most budget apps tell you
 3. If there is money left, the barrier lifts and your own UPI app opens to pay.
 4. If the budget has run out, the barrier stays down and you have to **convince it out loud**. It answers back, then shows which other budget the money would come from. You decide.
 
+Paid in cash or in another app? Say "200 on an auto" and Phatak counts that too.
+
 ## Where Sarvam is used
 
 | Sarvam model | Job |
 |---|---|
-| Sarvam 105B | Turns a spoken budget into amounts, and writes the reply when you argue |
+| Sarvam 105B | Turns spoken budgets and spending into amounts, and writes the reply when you argue |
 | Prism | Sorts a payee into a budget, spots real emergencies, and checks that replies are kind |
 | Saaras v4 | Turns speech into text |
 | Bulbul v4 Flash | Speaks the replies |
@@ -45,7 +47,7 @@ pnpm dev
 ```bash
 pnpm test && pnpm lint && pnpm build
 pnpm start -p 3101 &
-pnpm evals budget            # also: sort, convince, voice. Leave a minute between them.
+pnpm evals budget            # also: sort, spend, convince, voice. Leave a minute between them.
 ```
 
 ## History

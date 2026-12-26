@@ -30,7 +30,7 @@ export function App() {
 
 function Loaded({ saved, language }: { saved: BudgetState | null; language: Language }): ReactNode {
   const t = STRINGS[language];
-  const app = usePhatak(saved, t);
+  const app = usePhatak(saved, t, language);
   return (
     <>
       {app.isDemo && (

@@ -34,6 +34,10 @@ const en = {
   saved: "Saved.", savedUnsure: "I'll count it as spent until you tell me.", undone: "Not counted as spent.", resisted: "Gate stays down. {amount} still yours.",
   monthTitle: "This month", kept: "You decided not to spend {n}.", noPayments: "No payments yet. Scan a code to start.", from: "from {name}",
   status: { paid: "Paid", unsure: "Not confirmed", cancelled: "Didn't go through", avoided: "Not spent" },
+  addSpending: "Add cash or other spending", spendTitle: "What did you spend?", spendHelp: "Tell me about cash, or payments you made without Phatak.",
+  spendExample: "\"200 on an auto, 40 for chai and 350 for vegetables.\"", noSpending: "I did not find anything you spent. Say what it was and how much.",
+  what: "What for?", takeOut: "Remove", addAnother: "Add another", saveSpending: "Add {amount}", needCategory: "Pick a budget for each one.",
+  added: "Added {amount}.", nowOver: "{name} is now {over} over.", byHand: "Added by you",
   reset: "Delete everything on this phone", resetAsk: "Delete your budgets and payments from this phone? This cannot be undone.", keep: "Keep them", remove: "Delete",
   privacy: "Your budgets stay on this phone. To answer you, Sarvam gets your words, the shop's name and the amounts, never your UPI ID or PIN.",
 };
@@ -74,6 +78,10 @@ const hi: Strings = {
   saved: "लिख लिया।", savedUnsure: "जब तक आप नहीं बताते, इसे खर्च मानूँगा।", undone: "इसे खर्च में नहीं गिना।", resisted: "फाटक बंद रहा। {amount} अब भी आपके हैं।",
   monthTitle: "यह महीना", kept: "आपने {n} खर्च नहीं करने का फ़ैसला किया।", noPayments: "अभी कोई पेमेंट नहीं। शुरू करने के लिए कोड स्कैन कीजिए।", from: "\"{name}\" से",
   status: { paid: "दिए", unsure: "पक्का नहीं", cancelled: "नहीं हुआ", avoided: "खर्च नहीं किया" },
+  addSpending: "नकद या दूसरा खर्च जोड़ें", spendTitle: "कितना खर्च हुआ?", spendHelp: "नकद दिया हो या फाटक के बिना पेमेंट किया हो, तो बताइए।",
+  spendExample: "\"ऑटो में दो सौ, चाय के चालीस और सब्ज़ी के साढ़े तीन सौ।\"", noSpending: "कोई खर्च नहीं मिला। क्या लिया और कितने का, यह बताइए।",
+  what: "किस पर?", takeOut: "हटाएँ", addAnother: "एक और जोड़ें", saveSpending: "{amount} जोड़ें", needCategory: "हर खर्च का बजट चुनिए।",
+  added: "{amount} जोड़ दिए।", nowOver: "{name} का बजट अब {over} ज़्यादा है।", byHand: "आपने जोड़ा",
   reset: "इस फ़ोन से सब मिटाएँ", resetAsk: "इस फ़ोन से बजट और पेमेंट मिटा दें? इसे वापस नहीं लाया जा सकता।", keep: "रहने दें", remove: "मिटाएँ",
   privacy: "आपका बजट इसी फ़ोन में रहता है। जवाब देने के लिए Sarvam को आपकी बात, दुकान का नाम और रकम जाती है, UPI ID या PIN कभी नहीं।",
 };

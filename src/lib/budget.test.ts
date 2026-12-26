@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addPayment, type BudgetState, checkPayment, daysLeft, EMPTY_STATE, leftIn, type Payment, setStatus } from "./budget";
+import { addPayment, type BudgetState, checkPayment, daysLeft, EMPTY_STATE, leftIn, type Payment, removeByHand, setStatus } from "./budget";
 import type { Category } from "./categories";
 import { rupees } from "./money";
 
@@ -79,5 +79,18 @@ describe("moving money", () => {
   it("should refuse to take more than a budget has, or from rent", () => {
     expect(() => addPayment(spent, { ...moved, move: { from: "fun", paise: rupees(2001) } })).toThrow();
     expect(() => addPayment(spent, { ...moved, move: { from: "rent", paise: rupees(1) } })).toThrow();
+  });
+});
+
+describe("spending added by hand", () => {
+  const spent = addPayment(addPayment(EMPTY_STATE, pay("travel", 200, { id: "auto", byHand: true })), pay("travel", 50, { id: "scan" }));
+
+  it("should count like any other payment", () => {
+    expect(leftIn(spent, "travel", NOW)).toBe(-rupees(250));
+  });
+
+  it("should be removable, while scanned payments are kept", () => {
+    expect(leftIn(removeByHand(spent, "auto"), "travel", NOW)).toBe(-rupees(50));
+    expect(removeByHand(spent, "scan").payments).toHaveLength(2);
   });
 });
