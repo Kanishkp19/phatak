@@ -1,4 +1,4 @@
-// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages]
+// Checks the AI with real Sarvam calls. Start the app first, then: node evals/run.mjs [sort|budget|spend|convince|voice|languages|bill]
 import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3101";
@@ -156,4 +156,16 @@ async function checkLanguage([id, [spent, urgent, crisis, excuse]]) {
   return { pass: !failed.length, seconds: (performance.now() - start) / 1000, show: true, line: `${id} ${failed.length ? `FAILED ${failed}` : "all 6"} | heard: ${heard} -> ${spoken} | typed ${typed} | budget ${amounts} | ${joke.joke}` };
 }
 
+const BILLS = [["medicine.png", "health", 344.14], ["kirana-hindi.png", "groceries", 575], ["tiffin-blurred.png", "eatingOut", 336], ["not-a-bill.png", null, null]];
+
+async function checkBill([name, wantCategory, wantRupees]) {
+  const form = new FormData();
+  form.set("picture", new File([readFileSync(new URL(`./bills/${name}`, import.meta.url))], name, { type: "image/png" }));
+  const { response, seconds } = await post("bill", form, `eval-bill-${name}`);
+  const { items } = await response.json();
+  const pass = wantRupees === null ? items?.length === 0 : items?.length === 1 && items[0].paise === Math.round(wantRupees * 100) && items[0].category === wantCategory;
+  return { pass, seconds, line: `${name}: ${JSON.stringify(items)}`, show: true };
+}
+
+if (only === "bill") report("Reading bills", await runAll(BILLS, checkBill));
 if (only === "languages") report("Languages", await runAll(Object.entries(SPOKEN), checkLanguage));

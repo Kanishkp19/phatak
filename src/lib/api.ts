@@ -4,21 +4,22 @@ import type { Language } from "./categories";
 import { budgetReply, type ConvinceReply, convinceReply, type ConvinceRequest, listenReply, sortReply, spendReply } from "./contracts";
 
 const TIMEOUT_MS = 25_000;
+const PICTURE_TIMEOUT_MS = 50_000;
 
-async function send(path: string, body: object | FormData): Promise<Response> {
+async function send(path: string, body: object | FormData, timeoutMs = TIMEOUT_MS): Promise<Response> {
   const isForm = body instanceof FormData;
   const response = await fetch(`/api/${path}`, {
     method: "POST",
     headers: isForm ? undefined : { "content-type": "application/json" },
     body: isForm ? body : JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return response;
 }
 
-async function sendFor<T extends z.ZodType>(path: string, body: object | FormData, shape: T): Promise<z.infer<T>> {
-  return shape.parse(await (await send(path, body)).json());
+async function sendFor<T extends z.ZodType>(path: string, body: object | FormData, shape: T, timeoutMs?: number): Promise<z.infer<T>> {
+  return shape.parse(await (await send(path, body, timeoutMs)).json());
 }
 
 /** Each call throws if our server or Sarvam does not answer; callers show a way to carry on. */
@@ -26,6 +27,11 @@ export const api = {
   sort: async (payee: string, shopCode: string | null) => (await sendFor("sort", { payee: payee.slice(0, 120), shopCode }, sortReply)).category,
   budget: (text: string) => sendFor("budget", { text }, budgetReply),
   spend: async (text: string) => (await sendFor("spend", { text }, spendReply)).items,
+  bill: async (picture: File) => {
+    const form = new FormData();
+    form.set("picture", picture);
+    return (await sendFor("bill", form, spendReply, PICTURE_TIMEOUT_MS)).items;
+  },
   convince: (request: ConvinceRequest): Promise<ConvinceReply> => sendFor("convince", request, convinceReply),
   listen: async (audio: File) => {
     const form = new FormData();

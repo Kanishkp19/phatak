@@ -36,6 +36,8 @@ export const en = {
     monthTitle: "This month", kept: "You decided not to spend {n}.", noPayments: "No payments yet. Scan a code to start.", from: "from {name}",
     status: { paid: "Paid", unsure: "Not confirmed", cancelled: "Didn't go through", avoided: "Not spent" },
     addSpending: "Add cash or other spending", spendTitle: "What did you spend?", spendHelp: "Tell me about cash, or payments you made without Phatak.",
+    billPhoto: "Add a photo of a bill", billNote: "The photo goes to Sarvam to be read. Phatak does not keep it.",
+    readingBill: "Reading the bill", noBill: "I could not find a total in that picture. Try a clearer photo, or say it instead.",
     spendExample: "\"200 on an auto, 40 for chai and 350 for vegetables.\"", noSpending: "I did not find anything you spent. Say what it was and how much.",
     what: "What for?", takeOut: "Remove", addAnother: "Add another", saveSpending: "Add {amount}", needCategory: "Pick a budget for each one.",
     added: "Added {amount}.", nowOver: "{name} is now {over} over.", byHand: "Added by you",

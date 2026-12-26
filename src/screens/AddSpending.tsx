@@ -1,12 +1,13 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
 
 import { SpeakOrType } from "@/components/SpeakOrType";
 import { api } from "@/lib/api";
 import type { Spending } from "@/lib/budget";
 import { CATEGORY_IDS, CATEGORY_NAMES, type Category, type Language } from "@/lib/categories";
 import { formatRupees, toPaise, toRupeeText } from "@/lib/money";
+import { shrinkPicture } from "@/lib/shrinkPicture";
 import { fill, type Strings } from "@/lib/strings";
 
 const MAX_NAME = 60;
@@ -20,22 +21,34 @@ const asRow = ({ what, category, paise }: Spending): Row => ({ ...blank(), what,
 /** Cash, or payments made in another app. Said or typed, then checked before anything is counted. */
 export function AddSpending({ t, language, onSave, onBack }: Props) {
   const [rows, setRows] = useState<Row[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const total = rows.reduce((sum, { amount }) => sum + (toPaise(amount) ?? 0), 0);
 
-  async function read(words: string) {
-    setBusy(true);
+  async function read(doing: string, find: () => Promise<Spending[]>, nothing: string) {
+    setBusy(doing);
     setProblem("");
     try {
-      const items = await api.spend(words);
+      const items = await find();
       setRows(items.map(asRow));
-      if (!items.length) setProblem(t.noSpending);
+      if (!items.length) setProblem(nothing);
     } catch {
       setProblem(t.aiDown);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
+  }
+
+  const readWords = (words: string) => read(t.thinking, () => api.spend(words), t.noSpending);
+
+  function readPhoto({ target }: ChangeEvent<HTMLInputElement>) {
+    const photo = target.files?.[0];
+    target.value = "";
+    if (!photo) return;
+    shrinkPicture(photo).then(
+      (picture) => read(t.readingBill, () => api.bill(picture), t.noBill),
+      () => setProblem(t.badPicture),
+    );
   }
 
   function save(event: FormEvent) {
@@ -54,7 +67,8 @@ export function AddSpending({ t, language, onSave, onBack }: Props) {
         <h2 className="title text-4xl">{t.spendTitle}</h2>
         <p className="text-lg">{t.spendHelp}</p>
         <p className="border-l-4 border-marigold pl-3">{t.spendExample}</p>
-        <SpeakOrType t={t} label={t.speak} busy={busy ? t.thinking : null} onWords={read} />
+        <SpeakOrType t={t} label={t.speak} busy={busy || null} onWords={readWords} />
+        {!busy && <BillPhoto t={t} onPick={readPhoto} />}
         {problem && <p role="alert" className="text-stop">{problem}</p>}
         <button type="button" className="button-quiet" onClick={() => setRows([blank()])}>{t.fillMyself}</button>
         <button type="button" className="button-quiet" onClick={onBack}>{t.back}</button>
@@ -74,6 +88,18 @@ export function AddSpending({ t, language, onSave, onBack }: Props) {
       <button className="button-main">{fill(t.saveSpending, { amount: formatRupees(total) })}</button>
       <button type="button" className="button-quiet" onClick={onBack}>{t.back}</button>
     </form>
+  );
+}
+
+function BillPhoto({ t, onPick }: { t: Strings; onPick: (event: ChangeEvent<HTMLInputElement>) => void }) {
+  return (
+    <div className="grid gap-2 text-center">
+      <label className="button-plain focus-within:outline-3">
+        {t.billPhoto}
+        <input type="file" accept="image/*" className="sr-only" onChange={onPick} />
+      </label>
+      <p className="text-sm">{t.billNote}</p>
+    </div>
   );
 }
 

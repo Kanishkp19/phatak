@@ -11,7 +11,7 @@ A phatak is the barrier at an Indian railway crossing. Most budget apps tell you
 3. If there is money left, the barrier lifts and your own UPI app opens to pay.
 4. If the budget has run out, the barrier stays down and you have to **convince it out loud**. It answers back, then shows which other budget the money would come from. You decide.
 
-Paid in cash or in another app? Say "200 on an auto" and Phatak counts that too.
+Paid in cash or in another app? Say "200 on an auto", or add a photo of the bill, and Phatak counts that too.
 
 ## Where Sarvam is used
 
@@ -21,6 +21,7 @@ Paid in cash or in another app? Say "200 on an auto" and Phatak counts that too.
 | Token Factory (Gemma 4) | Takes over when 105B is busy, and takes a second look when it finds no amounts |
 | Prism | Sorts a payee into a budget, spots real emergencies, and checks that replies are kind |
 | Saaras v4 | Turns speech into text |
+| Document AI | Reads the shop and total off a photo of a bill |
 | Sarvam Translate | Puts the reply into nine of the languages, after it is checked for kindness |
 | Bulbul v4 Flash | Speaks the replies |
 
@@ -29,7 +30,7 @@ Rupee amounts in replies and every budget sum come from ordinary code, never fro
 ## Privacy and limits
 
 - Budgets and payments are stored in your browser. There are no accounts and no database.
-- Sarvam receives your voice or typed words, the payee's name, and the category and amounts needed for a reply. It never receives a UPI ID or PIN.
+- Sarvam receives your voice or typed words, any bill photo you add, the payee's name, and the category and amounts needed for a reply. It never receives a UPI ID or PIN.
 - Phatak never moves money. It hands your payment app a QR picture, and you approve the payment there.
 - A web page cannot see whether a payment worked, so Phatak asks you.
 - It is a promise you make to yourself. You can still pay outside Phatak.
@@ -49,7 +50,7 @@ pnpm dev
 ```bash
 pnpm test && pnpm lint && pnpm build
 pnpm start -p 3101 &
-pnpm evals budget            # also: sort, spend, convince, voice, languages. Leave a minute between them.
+pnpm evals budget            # also: sort, spend, convince, voice, languages, bill. Leave a minute between them.
 ```
 
 ## History

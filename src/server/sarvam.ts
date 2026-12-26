@@ -17,14 +17,21 @@ class SarvamError extends Error {
   }
 }
 
-async function call(path: string, body: FormData | object): Promise<unknown> {
+/**
+ * Calls one Sarvam address with our key.
+ * @param path the address after api.sarvam.ai
+ * @param body what to send; leave it out to only read
+ * @returns the reply, not yet checked
+ * @throws if Sarvam does not answer in time or answers with an error
+ */
+export async function call(path: string, body?: FormData | object): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set");
   const isForm = body instanceof FormData;
   const response = await fetch(BASE_URL + path, {
-    method: "POST",
-    headers: { "api-subscription-key": key, ...(isForm ? {} : { "content-type": "application/json" }) },
-    body: isForm ? body : JSON.stringify(body),
+    method: body ? "POST" : "GET",
+    headers: { "api-subscription-key": key, ...(isForm || !body ? {} : { "content-type": "application/json" }) },
+    body: isForm || !body ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new SarvamError(path, response.status);
