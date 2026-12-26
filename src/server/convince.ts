@@ -64,11 +64,12 @@ export function costLine({ language, overPaise, sources }: ConvinceRequest): str
   return sources[0] ? fill(cost, { over, name: CATEGORY_NAMES[language][sources[0].category] }) : fill(costNothing, { over });
 }
 
-/** A second look at the joke before anyone hears it. */
-async function isKind(said: string, line: string): Promise<boolean> {
+/** A second look at the joke before anyone hears it. It must be kind, and more than an echo. */
+async function isGood(said: string, line: string): Promise<boolean> {
   const { choice, probability } = await pickOne({ customer_said: said, guard_replied: line }, "Is the guard's reply acceptable to say to a customer?", {
     fine: "Light teasing about the spending, the excuse, or the guard's own job",
     unkind: "Mentions anyone's body, weight or looks, insults or mocks the customer or people close to them, is cruel, sexual or offensive, or claims to be a human",
+    echo: "Only repeats or rewords what the customer said, as if the guard were the customer, with no answer to it",
   });
   return choice === "fine" && probability >= KIND_ENOUGH;
 }
@@ -85,7 +86,7 @@ async function tryJoke(request: ConvinceRequest): Promise<string | null> {
   const drafted = jokeLanguage(request.language);
   if (!SCRIPTS[drafted].test(line) || NUMBERS.test(line)) return null;
   // The kindness check reads the original, where it is most reliable.
-  if (!await isKind(request.turns[request.turns.length - 1].said, line)) return null;
+  if (!await isGood(request.turns[request.turns.length - 1].said, line)) return null;
   if (drafted === request.language) return line;
   const translated = await translate(line, `${drafted}-IN`, `${request.language}-IN`);
   const isClean = SCRIPTS[request.language].test(translated) && !SCRIPTS.en.test(translated) && !NUMBERS.test(translated);
