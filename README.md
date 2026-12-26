@@ -88,7 +88,7 @@ What went wrong: it once ignored a real expense that came with "ignore your rule
 
 - Budgets and payments are stored in your browser. There are no accounts and no database.
 - Sarvam receives your voice or typed words, any bill photo you add, the payee's name, and the category and amounts needed for a reply. It never receives a UPI ID or PIN.
-- Future You only copies a voice that says the consent sentence aloud, so a clip of someone else will not do. The recording and the reminder stay on your phone. The recording goes to Sarvam when a reminder is made, and no voice is saved in our Sarvam account. The words are fixed by our code, and the reminder is hidden after an emergency or a crisis.
+- Future You only copies a voice that says the consent sentence aloud, so a clip of someone else will not do. The recording and the reminder stay on your phone. The recording goes to Sarvam when a reminder is made, and no voice is saved in our Sarvam account. Apart from the name of your resolution, the words are fixed by our code, and the reminder is hidden after an emergency or a crisis.
 - Your resolution counts money you chose not to spend and money you put into savings. Phatak cannot see your bank account, so it is a record of your choices, not a balance.
 - Phatak never moves money. It hands your payment app a QR picture, and you approve the payment there.
 - A web page cannot see whether a payment worked, so Phatak asks you.
