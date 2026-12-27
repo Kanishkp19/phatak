@@ -16,5 +16,8 @@ const DEMO_SHOPS = [
   "upi://pay?pa=metro.demo@phatak&pn=City Metro Recharge&am=200&mc=4111",
 ];
 
+/** The budget each demo shop comes out of, so the list can show what is left there. */
+export const DEMO_BUDGETS: Readonly<Record<string, Category>> = { "chaat.demo@phatak": "eatingOut", "metro.demo@phatak": "travel" };
+
 /** Text of the made-up codes used in the demo. They pay nobody. */
 export const DEMO_CODES: readonly string[] = DEMO_SHOPS;

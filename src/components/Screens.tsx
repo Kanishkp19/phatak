@@ -31,7 +31,7 @@ export function Screens({ t, language, app }: Props) {
   if (view.name === "closed" || view.name === "open") {
     return <Gate key={view.name} t={t} language={language} app={app} state={state} draft={view.draft} open={view.name === "open"} />;
   }
-  if (view.name === "scan") return <Scan t={t} demo={app.isDemo} onLink={(link) => go({ name: "check", link })} onBack={goHome} />;
+  if (view.name === "scan") return <Scan t={t} language={language} state={state} now={now} demo={app.isDemo} onLink={(link) => go({ name: "check", link })} onBack={goHome} />;
   if (view.name === "spend") return <AddSpending t={t} language={language} onSave={app.addSpending} onBack={goHome} />;
   if (view.name === "ask") return <Ask t={t} language={language} state={state} now={now} onBack={goHome} />;
   if (view.name === "goal") return <GoalForm t={t} language={language} goal={state.goal} now={now} onSave={app.saveGoal} onBack={goHome} />;
