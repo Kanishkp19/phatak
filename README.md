@@ -73,7 +73,7 @@ Run on 26 December 2026 with real Sarvam calls. These are our own test sentences
 | Understands questions, in all 11 languages | 43 of 43 |
 | Reads a resolution, in all 11 languages | 16 of 16 |
 | Reads cash spending | 11 of 12 |
-| Keeps the final amount when people correct themselves aloud, in all 11 languages | 21 of 22 (16 of 22 without Dictate) |
+| Keeps the final amount when people correct themselves aloud, in all 11 languages | 21 of 22 |
 | Makes a Future You reminder, in all 11 languages | 11 of 11 |
 | Refuses to copy a voice that did not say the consent sentence | 2 of 2 |
 | Reads the total off a bill (made-up bills) | 4 of 4 |
