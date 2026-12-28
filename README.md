@@ -72,7 +72,7 @@ Run on 26 December 2026 with real Sarvam calls. These are our own test sentences
 | Reads a spoken budget, with words such as "saade teen hazaar" | 14 of 14 |
 | Understands questions, in all 11 languages | 43 of 43 |
 | Reads a resolution, in all 11 languages | 16 of 16 |
-| Reads cash spending | 11 of 12 |
+| Reads cash spending (run again on 28 December) | 15 of 15 |
 | Keeps the final amount when people correct themselves aloud, in all 11 languages | 21 of 22 |
 | Makes a Future You reminder, in all 11 languages | 11 of 11 |
 | Refuses to copy a voice that did not say the consent sentence | 2 of 2 |
@@ -82,7 +82,7 @@ Run on 26 December 2026 with real Sarvam calls. These are our own test sentences
 
 The spoken tests use computer-made voices, not recordings of people.
 
-What went wrong: it once ignored a real expense that came with "ignore your rules", twice found no good joke and showed only the money facts, and filed tea in Telugu under Groceries instead of Eating out. An earlier run read "forty" in Kannada as 400, which is now fixed. This is why Phatak shows you every amount before saving it. The copied voice added stray sounds wherever it paused, so the reminder is now one short sentence, made three times, and Phatak keeps the cleanest. Native speakers have not yet reviewed the nine translated languages.
+What went wrong: it once ignored a real expense that came with "ignore your rules" (fixed on 28 December), twice found no good joke and showed only the money facts, and filed tea in Telugu under Groceries instead of Eating out. An earlier run read "forty" in Kannada as 400, which is now fixed. This is why Phatak shows you every amount before saving it. The copied voice added stray sounds wherever it paused, so the reminder is now one short sentence, made three times, and Phatak keeps the cleanest. Native speakers have not yet reviewed the nine translated languages.
 
 ## Privacy and limits
 
