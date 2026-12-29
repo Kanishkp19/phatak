@@ -4,6 +4,8 @@
 
 Try it: https://phatak-theta.vercel.app (tap "Try it with a demo shop"; no sign-up, no real money)
 
+Watch it (87 seconds): https://youtu.be/XGGKarBVW7o
+
 | The gate closes | Walk away, get closer | Ask about your money | In your language |
 |---|---|---|---|
 | <img src="docs/gate.jpg" width="200" alt="The barrier is down because a 450 rupee payment is 300 rupees over the eating out budget. Phatak jokes about the excuse and offers other budgets."> | <img src="docs/resolution.jpg" width="200" alt="After walking away, the home screen shows the Goa trip resolution at 3,589 of 20,000 rupees."> | <img src="docs/ask.jpg" width="200" alt="Asked whether a 2,000 rupee jacket is affordable, Phatak says only savings could cover it."> | <img src="docs/ask-tamil.jpg" width="200" alt="Phatak answers in Tamil where this month's money went."> |
